@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b0b12" />
   <title>Nyvox - Video Tribe</title>
 
-  <!-- Firebase v10 Compat SDK (Works directly inside single-file GitHub Pages HTML) -->
+  <!-- Firebase v10 Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -163,9 +163,7 @@
       position: absolute; inset: 0; pointer-events: none;
       background: linear-gradient(to top, rgba(0,0,0,.82), transparent 40%, rgba(0,0,0,.25));
     }
-    .short-info {
-      position: absolute; left: 14px; right: 74px; bottom: 20px; z-index: 5;
-    }
+    .short-info { position: absolute; left: 14px; right: 74px; bottom: 20px; z-index: 5; }
     .short-rail {
       position: absolute; right: 10px; bottom: 24px; z-index: 6;
       display: flex; flex-direction: column; gap: 14px; align-items: center;
@@ -203,7 +201,6 @@
       position: absolute; inset: 0; z-index: 15; background: rgba(6,6,12,.96);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
     }
-    /* FIXED: top-left badge so it never overlaps ad bottom text */
     .preroll-badge {
       position: absolute; top: 8px; left: 8px; z-index: 18;
       background: rgba(0,0,0,.78); border: 1px solid rgba(255,255,255,.2);
@@ -225,7 +222,6 @@
     .desc-box.clamped .desc-txt {
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
-    /* FIXED: smoothly scrollable compact action bar */
     .watch-actions {
       display: flex; align-items: center; gap: 8px; overflow-x: auto; padding: 4px 4px 8px 0;
       scrollbar-width: none;
@@ -449,7 +445,7 @@
       <div class="field">
         <label>OR Pick Video from Gallery (මේ ෆෝන් එකේම save වෙනවා)</label>
         <input id="upFile" type="file" accept="video/*" onchange="onVideoPick(this)" />
-        <small id="upFileInfo" style="color:var(--muted);font-size:11px;"></small>
+        <small id="upFileInfo" style="color:var(--muted);font-size:11px;display:block;margin-top:4px;"></small>
       </div>
 
       <div class="field">
@@ -580,7 +576,7 @@
       <span>☁️</span>
     </div>
     <div class="set-row">
-      <div><strong>About Nyvox</strong><small>v2.0 Cloud Edition • Made in Sri Lanka</small></div>
+      <div><strong>About Nyvox</strong><small>v2.1 Cloud Edition • Made in Sri Lanka</small></div>
       <span>ℹ️</span>
     </div>
   </main>
@@ -654,7 +650,7 @@
       {
         id: 'demo-1', ownerUid: 'demo', authorName: 'Nyvox Official', authorHandle: '@nyvoxlk',
         title: '🔥 Nyvox Cloud Launch | Welcome Video Tribe',
-        desc: 'Welcome to Nyvox v2.0 Cloud Edition!\nSign in with Google to post videos, like, comment, and grow your tribe.',
+        desc: 'Welcome to Nyvox v2.1 Cloud Edition!\nSign in with Google to post videos, like, comment, and grow your tribe.',
         cat: 'Tribe', type: 'regular', tags: ['nyvox','srilanka'],
         url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
         thumb: '', views: 1200, likes: 120, likedBy: [], commentsCount: 0, dur: '0:15', createdAt: 1000
@@ -732,18 +728,22 @@
     function toast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg; el.classList.remove('hidden');
-      clearTimeout(el._t); el._t = setTimeout(() => el.classList.add('hidden'), 2600);
+      clearTimeout(el._t); el._t = setTimeout(() => el.classList.add('hidden'), 3200);
     }
 
     function esc(s) {
       return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
 
-    /* ========= INDEXEDDB FOR LOCAL VIDEO FILES ========= */
+    /* ========= FIXED INDEXEDDB (Fresh NyvoxCloudDB with out-of-line keys) ========= */
     function idbOpen() {
       return new Promise((res, rej) => {
-        const r = indexedDB.open('NyvoxDB', 1);
-        r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains('uploads')) r.result.createObjectStore('uploads'); };
+        const r = indexedDB.open('NyvoxCloudDB', 1);
+        r.onupgradeneeded = () => {
+          if (!r.result.objectStoreNames.contains('videoBlobs')) {
+            r.result.createObjectStore('videoBlobs'); // No keyPath => supports put(blob, key)
+          }
+        };
         r.onsuccess = () => res(r.result);
         r.onerror = () => rej(r.error);
       });
@@ -751,29 +751,31 @@
     async function idbPut(key, blob) {
       const d = await idbOpen();
       return new Promise((res, rej) => {
-        const tx = d.transaction('uploads', 'readwrite');
-        tx.objectStore('uploads').put(blob, key);
-        tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+        const tx = d.transaction('videoBlobs', 'readwrite');
+        tx.objectStore('videoBlobs').put(blob, key);
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
       });
     }
     async function idbGet(key) {
       const d = await idbOpen();
       return new Promise((res, rej) => {
-        const tx = d.transaction('uploads', 'readonly');
-        const r = tx.objectStore('uploads').get(key);
-        r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+        const tx = d.transaction('videoBlobs', 'readonly');
+        const r = tx.objectStore('videoBlobs').get(key);
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
       });
     }
     async function idbDel(key) {
       const d = await idbOpen();
       return new Promise((res) => {
-        const tx = d.transaction('uploads', 'readwrite');
-        tx.objectStore('uploads').delete(key);
+        const tx = d.transaction('videoBlobs', 'readwrite');
+        tx.objectStore('videoBlobs').delete(key);
         tx.oncomplete = () => res();
       });
     }
 
-    /* ========= IMAGE COMPRESSION (so thumbnails/avatars sync free to Firestore) ========= */
+    /* ========= IMAGE COMPRESSION ========= */
     function compressImage(file, maxW = 640, quality = 0.72) {
       return new Promise((res, rej) => {
         const reader = new FileReader();
@@ -842,7 +844,6 @@
         renderProfile();
       });
 
-      // Real-time cloud feed
       db.collection('videos').orderBy('createdAt', 'desc').limit(80).onSnapshot(snap => {
         cloudVideos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderHome();
@@ -986,7 +987,6 @@
               <div style="text-align:center;"><button class="rail-btn" onclick="openDownloadGate('${esc(s.id)}')">⬇</button><div class="rail-lbl">Save</div></div>
             </div>
           </section>`;
-        // Dual-Ad 9:16 Sponsored Reel after every 2 Shorts
         if ((i + 1) % 2 === 0 || i === shorts.length - 1) {
           html += `
             <section class="short-slide ad-reel">
@@ -998,7 +998,6 @@
         }
       }
       feed.innerHTML = html;
-      // Auto play visible short
       const obs = new IntersectionObserver(entries => {
         entries.forEach(en => {
           const v = en.target.querySelector('video');
@@ -1022,16 +1021,13 @@
       document.getElementById('wDesc').textContent = v.desc || 'No description';
       renderWatchActions();
 
-      // Add to local watch history
       watchHistory = [id, ...watchHistory.filter(x => x !== id)].slice(0, 40);
       localStorage.setItem('nyvox_wh', JSON.stringify(watchHistory));
 
-      // Increment view count in Firestore (only non-demo)
       if (cloudReady && !id.startsWith('demo-')) {
         db.collection('videos').doc(id).update({ views: firebase.firestore.FieldValue.increment(1) }).catch(() => {});
       }
 
-      // Load video source
       const vidEl = document.getElementById('wVideo');
       vidEl.src = '';
       if (v.localOnly) {
@@ -1042,10 +1038,8 @@
         vidEl.src = v.url;
       }
 
-      // 10s pre-roll ad
       startPreroll();
 
-      // Comments listener
       if (cmtUnsub) cmtUnsub();
       if (cloudReady && !id.startsWith('demo-')) {
         cmtUnsub = db.collection('videos').doc(id).collection('comments').orderBy('createdAt', 'desc').limit(50)
@@ -1086,25 +1080,20 @@
       pr.classList.remove('hidden');
       f.srcdoc = AD_300x250_HTML;
       let left = 10;
-      btn.classList.remove('ready');
-      btn.disabled = true;
+      btn.classList.remove('ready'); btn.disabled = true;
       btn.textContent = `Skip in ${left}s`;
       tag.textContent = `Sponsored • ${left}s`;
       prerollTimer = setInterval(() => {
         left--;
         if (left <= 0) {
           clearInterval(prerollTimer);
-          btn.disabled = false;
-          btn.classList.add('ready');
-          btn.textContent = 'Skip ▶|';
-          tag.textContent = 'Sponsored';
+          btn.disabled = false; btn.classList.add('ready');
+          btn.textContent = 'Skip ▶|'; tag.textContent = 'Sponsored';
         } else {
-          btn.textContent = `Skip in ${left}s`;
-          tag.textContent = `Sponsored • ${left}s`;
+          btn.textContent = `Skip in ${left}s`; tag.textContent = `Sponsored • ${left}s`;
         }
       }, 1000);
     }
-
     function skipPreroll() {
       beep();
       document.getElementById('wPreroll').classList.add('hidden');
@@ -1191,8 +1180,7 @@
           <iframe style="width:100%;max-width:330px;height:190px;border:0;border-radius:10px;" scrolling="no" srcdoc="${esc(AD_NATIVE_HTML)}" sandbox="allow-scripts allow-popups allow-same-origin allow-top-navigation-by-user-activation"></iframe>`;
       }
       let left = 10;
-      btn.disabled = true;
-      btn.textContent = `Skip in ${left}s`;
+      btn.disabled = true; btn.textContent = `Skip in ${left}s`;
       dlTimer = setInterval(() => {
         left--;
         if (left <= 0) {
@@ -1223,7 +1211,7 @@
     }
     function closeDlModal() { clearInterval(dlTimer); document.getElementById('dlModal').classList.add('hidden'); }
 
-    /* ========= UPLOAD / EDIT (CLOUD + INDEXEDDB + PROGRESS) ========= */
+    /* ========= UPLOAD / EDIT ========= */
     function setUpType(ty) {
       beep(); upType = ty;
       document.getElementById('typeRegular').classList.toggle('active', ty === 'regular');
@@ -1308,7 +1296,7 @@
         const isLocal = !!pickedVideoFile || (!url && editingVideoId && (cloudVideos.find(x=>x.id===editingVideoId)||{}).localOnly);
 
         if (pickedVideoFile) {
-          step(65, 'Saving video file locally (IndexedDB)...');
+          step(65, 'Saving video file locally (NyvoxCloudDB)...');
           await idbPut(docRef.id, pickedVideoFile);
         }
 
@@ -1350,7 +1338,7 @@
       go('home');
     }
 
-    /* ========= SEARCH (VIDEOS + CHANNELS + HISTORY + VOICE) ========= */
+    /* ========= SEARCH ========= */
     function renderSearchHist() {
       const box = document.getElementById('searchHist');
       if (!searchHistory.length) { box.innerHTML = ''; return; }
