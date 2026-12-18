@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nyvox - Video Tribe</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+body{background:#0b0b0f;color:#f1f1f1;padding-bottom:66px;min-height:100vh}
+.hidden{display:none!important}
+header,.sub-topbar{position:sticky;top:0;z-index:100;background:#0b0b0f;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e1e2c;gap:10px}
+.sub-topbar{justify-content:flex-start}
+.brand{display:flex;align-items:center;gap:7px;font-size:19px;font-weight:800;cursor:pointer}
+.brand-icon{width:28px;height:20px;border-radius:6px;background:linear-gradient(135deg,#a855f7,#06b6d4);display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff}
+.brand-text{background:linear-gradient(90deg,#c084fc,#22d3ee);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.header-icons{display:flex;gap:10px;align-items:center}
+.ico-btn{background:none;border:none;color:#f1f1f1;font-size:19px;cursor:pointer;padding:4px}
+.back-arrow{background:none;border:none;color:#fff;font-size:22px;cursor:pointer;line-height:1;padding:2px 6px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{background:#22222d;color:#f1f1f1;border:none;padding:7px 13px;border-radius:8px;font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer}
+.chip.active{background:#f1f1f1;color:#0b0b0f;font-weight:700}
+.feed-ad{margin:0 0 14px;background:#14141f;border-top:1px solid #232334;border-bottom:1px solid #232334}
+.feed-ad-box{height:90px;background:linear-gradient(135deg,#2e1065,#0e7490);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:10px}
+.feed-ad-box small{color:#fde047;font-size:11px;margin-bottom:3px}
+.feed-ad-footer{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;font-size:12px;color:#d1d5db}
+.ad-cta{background:#f1f1f1;color:#0b0b0f;border:none;border-radius:18px;padding:5px 13px;font-size:12px;font-weight:700;cursor:pointer}
+.feed-card{margin-bottom:18px;cursor:pointer}
+.thumb{position:relative;width:100%;aspect-ratio:16/9;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#fff;overflow:hidden;background-size:cover;background-position:center}
+.g0{background:linear-gradient(135deg,#3b0764,#1e3a8a,#0891b2)}
+.g1{background:linear-gradient(135deg,#701a75,#be123c,#1f2937)}
+.g2{background:linear-gradient(135deg,#065f46,#0f766e,#1e1b4b)}
+.thumb-label{font-size:18px;font-weight:800;text-shadow:0 2px 12px rgba(0,0,0,.75);text-align:center;padding:0 16px}
+.thumb-sub{font-size:12px;opacity:.9;margin-top:4px}
+.duration{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.8);font-size:11px;font-weight:600;padding:2px 6px;border-radius:4px}
+.feed-meta{display:flex;align-items:flex-start;gap:10px;padding:10px 12px 0}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#a855f7,#06b6d4);background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex-shrink:0}
+.meta-text{flex:1;min-width:0}
+.meta-title{font-size:14.5px;font-weight:600;line-height:1.3;margin-bottom:3px}
+.meta-sub{font-size:12px;color:#9ca3af}
+.feed-mini-bar{display:flex;align-items:center;gap:10px;padding:8px 12px 0 58px}
+.mini-btn{background:#181826;border:none;color:#d1d5db;font-size:13px;padding:4px 9px;border-radius:12px;cursor:pointer}
+.mini-btn.active{background:rgba(168,85,247,.28);color:#e9d5ff}
+.owner-pill{background:#2b1d45;border:1px solid #a855f7;color:#e9d5ff;font-size:11px;padding:4px 10px;border-radius:12px;cursor:pointer;margin-left:auto}
+.section-title{font-size:16px;font-weight:700;padding:10px 12px 8px}
+.shorts-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px 18px}
+.short-card{position:relative;aspect-ratio:9/16;border-radius:12px;overflow:hidden;padding:10px;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer;background-size:cover;background-position:center}
+.sg0{background:linear-gradient(180deg,#1d4ed8 0%,#09090b 100%)}
+.sg1{background:linear-gradient(180deg,#7e22ce 0%,#09090b 100%)}
+.short-badge{position:absolute;top:8px;left:8px;background:rgba(255,255,255,.92);color:#0b0b0f;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px}
+.short-title{font-size:13px;font-weight:700;line-height:1.25;text-shadow:0 1px 8px rgba(0,0,0,.85)}
+
+/* ===== FULL-SCREEN 9:16 VERTICAL SHORTS FEED ===== */
+#shortsFeedView{position:fixed;inset:0;bottom:58px;z-index:120;background:#000;overflow-y:scroll;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch}
+.short-reel{position:relative;width:100%;height:100%;scroll-snap-align:start;background:#07070c;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.short-reel video{width:100%;height:100%;object-fit:cover;display:block}
+.short-reel-grad{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25) 0%,transparent 35%,rgba(0,0,0,.82) 100%);pointer-events:none}
+.short-reel-top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;z-index:10}
+.short-reel-pill{background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.22);color:#fff;padding:5px 12px;border-radius:18px;font-size:12px;font-weight:700}
+.short-rail{position:absolute;right:10px;bottom:84px;display:flex;flex-direction:column;align-items:center;gap:14px;z-index:10}
+.rail-btn{background:none;border:none;color:#fff;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;cursor:pointer;text-shadow:0 1px 6px rgba(0,0,0,.9)}
+.rail-ico{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.48);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;font-size:21px}
+.rail-btn.liked .rail-ico{background:rgba(168,85,247,.55);box-shadow:0 0 14px rgba(168,85,247,.8)}
+.short-bottom{position:absolute;left:12px;right:72px;bottom:18px;z-index:10}
+.short-creator{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.short-join{background:#f1f1f1;color:#000;border:none;border-radius:16px;padding:4px 12px;font-size:11.5px;font-weight:700;cursor:pointer}
+.short-join.joined{background:#272738;color:#e9d5ff;border:1px solid #a855f7}
+.short-cap{font-size:14px;font-weight:700;line-height:1.3;text-shadow:0 1px 8px rgba(0,0,0,.9)}
+
+/* Watch View */
+.player-wrap{position:relative;width:100%;aspect-ratio:16/9;background:#000}
+.player-wrap video{width:100%;height:100%;object-fit:cover;display:block}
+.ad-overlay{position:absolute;inset:0;background:radial-gradient(circle at center,#3b0764,#090914);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:16px;z-index:10}
+.ad-sponsor-tag{position:absolute;bottom:10px;left:10px;background:rgba(0,0,0,.65);font-size:11px;color:#fde047;padding:3px 8px;border-radius:4px}
+.skip-pill{position:absolute;right:10px;bottom:22%;background:rgba(20,20,30,.9);border:1px solid rgba(255,255,255,.28);color:#fff;padding:7px 14px;border-radius:20px;font-size:12.5px;font-weight:600;cursor:pointer}
+.skip-pill:disabled{color:#d1d5db;cursor:not-allowed}
+.watch-info{padding:12px 14px 6px}
+.watch-title{font-size:17px;font-weight:700;line-height:1.3;margin-bottom:5px}
+.watch-stats{font-size:12px;color:#9ca3af;margin-bottom:8px}
+.watch-desc-box{background:#171722;border-radius:10px;padding:9px 11px;margin-bottom:12px;font-size:12.5px;color:#d1d5db;line-height:1.5;cursor:pointer}
+.watch-desc-text{white-space:pre-wrap;word-break:break-word}
+.watch-desc-text.collapsed{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.desc-more-label{color:#c084fc;font-weight:700;font-size:12px;margin-top:4px;display:inline-block}
+.watch-action-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:12px}
+.creator-sub{display:flex;align-items:center;gap:8px}
+.avatar-sm{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#a855f7,#06b6d4);background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+.sub-pill{background:#f1f1f1;color:#0b0b0f;border:none;padding:7px 14px;border-radius:20px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.sub-pill.joined{background:#272738;color:#e9d5ff;border:1px solid #a855f7}
+.icon-actions{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none}
+.icon-actions::-webkit-scrollbar{display:none}
+.act-pill{background:#22222d;border:none;color:#f1f1f1;height:34px;padding:0 11px;border-radius:18px;font-size:13px;display:inline-flex;align-items:center;gap:4px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.act-pill.liked{background:rgba(168,85,247,.25);color:#e9d5ff;box-shadow:0 0 10px rgba(168,85,247,.55)}
+.act-pill.edit-owner{background:#2b1d45;border:1px solid #a855f7;color:#e9d5ff}
+.comments-card{margin:4px 12px 14px;background:#1b1b26;border-radius:12px;padding:10px 12px}
+.comments-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;cursor:pointer}
+.comments-preview{font-size:12px;color:#cbd5e1;margin-top:6px}
+.comment-drawer{margin-top:10px;border-top:1px solid #2b2b3d;padding-top:10px}
+.comment-form{display:flex;gap:8px;margin-bottom:8px}
+.comment-form input{flex:1;background:#0e0e16;border:1px solid #32324a;border-radius:18px;padding:7px 12px;color:#fff;font-size:12.5px;outline:none}
+.comment-form button{background:#a855f7;border:none;color:#fff;padding:0 14px;border-radius:18px;font-size:12px;font-weight:700;cursor:pointer}
+.c-item{font-size:12px;color:#e2e8f0;padding:5px 0;border-bottom:1px solid #252536}
+.c-item b{color:#c084fc}
+
+/* Search */
+.search-bar-row{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #1f1f2c}
+.search-input-wrap{flex:1;display:flex;align-items:center;background:#22222c;border-radius:22px;padding:0 12px;gap:6px}
+.search-input-wrap input{flex:1;background:transparent;border:none;color:#fff;font-size:14px;padding:9px 0;outline:none}
+.mic-btn{width:36px;height:36px;border-radius:50%;background:#22222c;border:none;color:#fff;font-size:16px;cursor:pointer}
+.history-row,.search-result-row,.set-row,.up-row{display:flex;align-items:center;gap:14px;padding:12px 14px;cursor:pointer}
+.history-row:active,.set-row:active,.up-row:active{background:#1a1a25}
+.search-ch-card{display:flex;align-items:center;gap:12px;padding:14px;background:#141422;border-bottom:1px solid #24243a;cursor:pointer}
+.search-thumb{width:112px;aspect-ratio:16/9;border-radius:8px;flex-shrink:0;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+
+/* Profile & Channel Banner + Avatar Edit */
+.profile-head{display:flex;align-items:center;gap:14px;padding:14px}
+.avatar-lg-wrap{position:relative;flex-shrink:0}
+.avatar-lg{width:66px;height:66px;border-radius:50%;background:linear-gradient(135deg,#a855f7,#06b6d4);background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;overflow:hidden}
+.avatar-edit-dot{position:absolute;right:-2px;bottom:-2px;width:24px;height:24px;border-radius:50%;background:#1e1e2e;border:1px solid #a855f7;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.channel-banner{position:relative;height:122px;background:linear-gradient(135deg,#4c1d95,#0e7490);background-size:cover;background-position:center;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.banner-edit-btn{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.3);color:#fff;padding:5px 11px;border-radius:16px;font-size:11.5px;font-weight:600;cursor:pointer}
+.pill-row{display:flex;gap:8px;padding:0 14px 14px}
+.pill-btn{flex:1;background:#22222d;border:none;color:#fff;padding:9px 10px;border-radius:20px;font-size:12.5px;font-weight:600;cursor:pointer;text-align:center;text-decoration:none}
+.pill-btn.light{background:#f1f1f1;color:#0b0b0f}
+.h-scroll{display:flex;gap:10px;overflow-x:auto;padding:0 14px 14px;scrollbar-width:none}
+.h-scroll::-webkit-scrollbar{display:none}
+.h-card{width:146px;flex-shrink:0;cursor:pointer}
+.h-thumb{width:146px;aspect-ratio:16/9;border-radius:8px;margin-bottom:5px;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;padding:6px;text-align:center}
+
+/* Settings & Upload */
+.set-sec-title{font-size:12px;color:#9ca3af;font-weight:700;padding:14px 16px 4px;text-transform:uppercase;letter-spacing:.4px}
+.set-row-ico,.up-row-ico{width:26px;text-align:center;font-size:19px;flex-shrink:0}
+.set-row-body,.up-row-body{flex:1;min-width:0}
+.set-row-val,.up-row-label{font-size:12px;color:#9ca3af;margin-top:2px}
+.up-row-val{font-size:14.5px;color:#f1f1f1;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#uploadView,#descView{position:fixed;inset:0;z-index:220;background:#0f0f0f;display:flex;flex-direction:column}
+#descView{z-index:280}
+.up-scroll{flex:1;overflow-y:auto;padding-bottom:16px}
+.up-thumb{position:relative;width:100%;height:205px;flex-shrink:0;background:linear-gradient(135deg,#2e1065,#0e7490);background-size:cover;background-position:center;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#e2e8f0}
+.up-thumb-edit{position:absolute;top:14px;left:14px;width:40px;height:40px;border-radius:50%;background:rgba(15,15,15,.8);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:17px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.up-type-badge{position:absolute;top:16px;right:14px;background:rgba(0,0,0,.68);border:1px solid rgba(255,255,255,.25);color:#fde047;font-size:11px;font-weight:700;padding:4px 10px;border-radius:14px}
+.up-video-btn{position:absolute;bottom:12px;right:12px;background:rgba(15,15,15,.82);border:1px solid rgba(255,255,255,.28);color:#fff;font-size:11.5px;padding:6px 12px;border-radius:16px;cursor:pointer}
+.type-toggle-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 16px;border-bottom:1px solid #222;background:#141414}
+.type-pill{background:#222;border:1px solid #333;color:#d1d5db;padding:9px 10px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer}
+.type-pill.active{background:linear-gradient(90deg,#9333ea,#06b6d4);border-color:transparent;color:#fff}
+.up-creator{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #222}
+.up-title-input{width:100%;background:transparent;border:none;border-bottom:1px solid #222;color:#fff;font-size:16px;padding:15px 16px;outline:none}
+.show-toggle-wrap{padding:10px 16px 14px}
+.show-toggle-btn{width:100%;background:#272727;border:none;color:#f1f1f1;padding:10px;border-radius:22px;font-size:13.5px;font-weight:600;cursor:pointer}
+.coppa-note{padding:4px 16px 12px;font-size:11.5px;color:#9ca3af;line-height:1.45}
+.up-footer{padding:10px 14px 14px;background:#0f0f0f;border-top:1px solid #1f1f1f;flex-shrink:0}
+.up-submit-btn{width:100%;background:#f1f1f1;color:#0b0b0f;border:none;padding:12px;border-radius:24px;font-size:15px;font-weight:700;cursor:pointer}
+.desc-body{flex:1;display:flex;flex-direction:column;padding:12px 16px}
+.desc-textarea{flex:1;width:100%;background:#141414;border:1px solid #2d2d2d;border-radius:12px;color:#f1f1f1;font-size:15px;line-height:1.55;padding:14px;resize:none;outline:none}
+.desc-counter-row{display:flex;justify-content:space-between;font-size:12px;color:#9ca3af;padding:8px 2px 2px}
+.picker-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:320;display:flex;align-items:flex-end}
+.picker-sheet{width:100%;max-height:78vh;overflow-y:auto;background:#1a1a1a;border-radius:18px 18px 0 0;padding:16px}
+.picker-sheet h4{font-size:15px;margin-bottom:10px}
+.picker-input{width:100%;background:#0d0d0d;border:1px solid #333;color:#fff;padding:10px 12px;border-radius:10px;font-size:13.5px;margin-bottom:10px;outline:none}
+.picker-opt{width:100%;text-align:left;background:#262626;border:none;color:#fff;padding:11px 14px;border-radius:10px;font-size:14px;margin-bottom:8px;cursor:pointer}
+.picker-opt.danger{background:#3b1219;color:#fca5a5}
+.picker-save{width:100%;background:#f1f1f1;color:#000;border:none;padding:10px;border-radius:20px;font-weight:700;font-size:14px;cursor:pointer}
+.toast{position:fixed;bottom:72px;left:50%;transform:translateX(-50%);background:#1f1f2e;border:1px solid #a855f7;color:#fff;padding:7px 14px;border-radius:18px;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:380;white-space:nowrap}
+.toast.show{opacity:1}
+nav{position:fixed;bottom:0;left:0;right:0;height:58px;background:#0b0b0f;border-top:1px solid #1e1e2c;display:flex;justify-content:space-around;align-items:center;z-index:150}
+nav button,nav a{background:none;border:none;color:#9ca3af;font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;cursor:pointer}
+nav .active{color:#fff;font-weight:700}
+nav .ico{font-size:19px}
+.empty-msg{text-align:center;color:#9ca3af;font-size:13px;padding:24px 12px}
+</style>
+</head>
+<body>
+
+<!-- HOME VIEW -->
+<div id="homeView">
+  <header>
+    <div class="brand" onclick="goHome()"><div class="brand-icon">▶</div><div class="brand-text">NYVOX</div></div>
+    <div class="header-icons">
+      <button class="ico-btn" onclick="openNotifications()">🔔</button>
+      <button class="ico-btn" onclick="openSearch()">🔍</button>
+      <button class="ico-btn" onclick="openSettings()">⚙️</button>
+    </div>
+  </header>
+  <div class="chips" id="chipsBar">
+    <button class="chip active" data-i18n="home" onclick="setFilter('All',this)">Home</button>
+    <button class="chip" data-i18n="shorts" onclick="openShortsFeed()">Shorts</button>
+    <button class="chip" onclick="setFilter('Tribe',this)">Tribe</button>
+    <button class="chip" onclick="setFilter('Music',this)">Music</button>
+    <button class="chip" onclick="setFilter('Live',this)">Live</button>
+    <button class="chip" onclick="setFilter('Gaming',this)">Gaming</button>
+  </div>
+  <div class="feed-ad">
+    <div class="feed-ad-box"><small>Sponsored • Adsterra Slot</small><strong>Nyvox Creator Sponsor Area</strong></div>
+    <div class="feed-ad-footer"><span>Nyvox • Sri Lanka</span><button class="ad-cta" onclick="showToast('Sponsor link area')">Install</button></div>
+  </div>
+  <div id="videoFeed"></div>
+  <div id="shortsSection">
+    <div class="section-title">⚡ <span data-i18n="shorts">Shorts</span></div>
+    <div id="shortsGrid" class="shorts-grid"></div>
+  </div>
+</div>
+
+<!-- FULL-SCREEN 9:16 VERTICAL SHORTS FEED -->
+<div id="shortsFeedView" class="hidden"></div>
+
+<!-- SEARCH VIEW -->
+<div id="searchView" class="hidden">
+  <div class="search-bar-row">
+    <button class="back-arrow" onclick="showView('homeView')">←</button>
+    <div class="search-input-wrap">
+      <input id="searchInput" type="text" placeholder="Search videos or @channel..." oninput="runSearch(this.value)" onkeydown="if(event.key==='Enter'){saveSearchHistory(this.value);runSearch(this.value)}">
+      <button class="ico-btn" style="font-size:14px" onclick="document.getElementById('searchInput').value='';renderSearchHistory()">✕</button>
+    </div>
+    <button class="mic-btn" onclick="startVoiceSearch()">🎤</button>
+  </div>
+  <div id="searchResults"></div>
+</div>
+
+<!-- WATCH VIEW -->
+<div id="watchView" class="hidden">
+  <div class="sub-topbar"><button class="back-arrow" onclick="goHome()">←</button><span style="font-size:14px;font-weight:600">Nyvox Player</span></div>
+  <div class="player-wrap">
+    <video id="watchVideo" controls playsinline preload="metadata"></video>
+    <div id="adOverlay" class="ad-overlay">
+      <h3 style="font-size:16px;margin-bottom:6px">Nyvox Sponsor Ad</h3>
+      <p style="font-size:12px;color:#cbd5e1">Adsterra Pre-roll Video Slot</p>
+      <span class="ad-sponsor-tag">Sponsored • 5s</span>
+      <button id="skipBtn" class="skip-pill" disabled onclick="skipAd()">Skip 5</button>
+    </div>
+  </div>
+  <div class="watch-info">
+    <div id="wTitle" class="watch-title"></div>
+    <div id="wStats" class="watch-stats"></div>
+    <div id="wDescBox" class="watch-desc-box hidden" onclick="toggleWatchDesc()">
+      <div id="wDescText" class="watch-desc-text collapsed"></div>
+      <span id="wDescToggle" class="desc-more-label">...more</span>
+    </div>
+    <div class="watch-action-row">
+      <div class="creator-sub"><div id="wAvatar" class="avatar-sm">S</div><button id="tribeBtn" class="sub-pill" data-i18n="join" onclick="toggleTribe()">Join</button></div>
+      <div class="icon-actions">
+        <button id="likeBtn" class="act-pill" onclick="toggleLike()">👍 <span id="likeCount">0</span></button>
+        <button id="saveBtn" class="act-pill" onclick="toggleBookmark(currentVideo.id)">🔖</button>
+        <button class="act-pill" onclick="shareVideo()">↗</button>
+        <a id="downloadLink" class="act-pill" download="Nyvox_Video.mp4" onclick="showToast('⬇️ Download (Chrome)')">⬇</a>
+        <button id="ownerEditWatchBtn" class="act-pill edit-owner hidden" onclick="openEditVideo(currentVideo.id)">✏️ <span data-i18n="edit">Edit</span></button>
+      </div>
+    </div>
+  </div>
+  <div class="comments-card">
+    <div class="comments-head" onclick="toggleComments()"><span><span data-i18n="comments">Comments</span> <span id="cCount" style="color:#9ca3af;font-weight:400">0</span></span><span style="color:#9ca3af;font-size:12px">Tap</span></div>
+    <div id="cPreview" class="comments-preview"></div>
+    <div id="cDrawer" class="comment-drawer hidden">
+      <div class="comment-form"><input id="cInput" type="text" placeholder="Comment..."><button data-i18n="send" onclick="addComment()">Send</button></div>
+      <div id="cList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE VIEW -->
+<div id="profileView" class="hidden">
+  <div class="sub-topbar" style="justify-content:space-between">
+    <span style="font-size:13px;background:#22222d;padding:5px 12px;border-radius:16px;cursor:pointer" onclick="openEditProfile()">Accounts ⌄</span>
+    <div class="header-icons">
+      <button class="ico-btn" onclick="openNotifications()">🔔</button>
+      <button class="ico-btn" onclick="openSearch()">🔍</button>
+      <button class="ico-btn" onclick="openSettings()">⚙️</button>
+    </div>
+  </div>
+  <div class="profile-head">
+    <div class="avatar-lg-wrap">
+      <div id="pAvatar" class="avatar-lg">S</div>
+      <button class="avatar-edit-dot" onclick="document.getElementById('avatarFileInput').click()">✏️</button>
+    </div>
+    <div><div id="pName" style="font-size:20px;font-weight:800">Supun Nirmal</div><div id="pHandle" style="font-size:12.5px;color:#9ca3af">@supunnirmal</div></div>
+  </div>
+  <div class="pill-row">
+    <button class="pill-btn light" data-i18n="viewChannel" onclick="openChannel()">View channel</button>
+    <button class="pill-btn" onclick="openSettings()">⚙️ <span data-i18n="settings">Settings</span></button>
+    <a class="pill-btn" href="https://pitchandgoal.github.io/HELAI/" target="_blank">🤖 HelAI</a>
+  </div>
+  <div class="section-title" data-i18n="history">History</div>
+  <div id="watchHistoryRow" class="h-scroll"></div>
+  <div class="section-title" data-i18n="library">Library</div>
+  <div class="chips">
+    <button class="chip active" onclick="renderLibrary('liked',this)">Liked</button>
+    <button class="chip" onclick="renderLibrary('saved',this)">Saved</button>
+    <button class="chip" onclick="openChannel()">My Videos</button>
+  </div>
+  <div id="libraryRow" class="h-scroll"></div>
+</div>
+
+<!-- CHANNEL VIEW (Banner & Avatar Editable!) -->
+<div id="channelView" class="hidden">
+  <div class="sub-topbar">
+    <button class="back-arrow" onclick="showView('profileView')">←</button>
+    <span id="chTopName" style="font-weight:700;flex:1">Supun Nirmal</span>
+    <button class="ico-btn" onclick="openSearch()">🔍</button>
+  </div>
+  <div id="channelBanner" class="channel-banner">
+    <button class="banner-edit-btn" onclick="document.getElementById('bannerFileInput').click()">✏️ Banner</button>
+    <div id="bannerDefaultText"><strong style="font-size:18px;letter-spacing:1px">NYVOX STUDIO</strong><br><small style="color:#e9d5ff">Video Tribe • Sri Lanka</small></div>
+  </div>
+  <input id="bannerFileInput" type="file" accept="image/*" class="hidden" onchange="onBannerPicked(event)">
+  <input id="avatarFileInput" type="file" accept="image/*" class="hidden" onchange="onAvatarPicked(event)">
+  <div class="profile-head">
+    <div class="avatar-lg-wrap">
+      <div id="chAvatar" class="avatar-lg">S</div>
+      <button class="avatar-edit-dot" onclick="document.getElementById('avatarFileInput').click()">✏️</button>
+    </div>
+    <div><div id="chName" style="font-size:19px;font-weight:800">Supun Nirmal</div><div id="chHandle" style="font-size:12px;color:#9ca3af">@supunnirmal • Tribe Owner</div></div>
+  </div>
+  <div class="pill-row">
+    <button class="pill-btn light" onclick="openUpload()">➕ <span data-i18n="upload">Upload</span></button>
+    <button class="pill-btn" onclick="openEditProfile()">✏️ Edit channel</button>
+  </div>
+  <div class="chips">
+    <button class="chip active" onclick="renderChannelVideos('all',this)">All</button>
+    <button class="chip" onclick="renderChannelVideos('regular',this)">Videos</button>
+    <button class="chip" onclick="renderChannelVideos('short',this)">Shorts</button>
+  </div>
+  <div id="myVideosList"></div>
+</div>
+
+<!-- SETTINGS VIEW -->
+<div id="settingsView" class="hidden">
+  <div class="sub-topbar"><button class="back-arrow" onclick="showView('homeView')">←</button><h2 style="font-size:18px" data-i18n="settings">Settings</h2></div>
+  <div class="set-sec-title">Account</div>
+  <div class="set-row" onclick="openLanguagePicker()"><div class="set-row-ico">🌐</div><div class="set-row-body"><div data-i18n="languages">Languages</div><div id="currentLangLabel" class="set-row-val">සිංහල (Sinhala)</div></div><span>›</span></div>
+  <div class="set-row" onclick="openEditProfile()"><div class="set-row-ico">👤</div><div class="set-row-body"><div>Edit channel / account</div><div id="setAcctVal" class="set-row-val">Supun Nirmal • @supunnirmal</div></div><span>›</span></div>
+  <div class="set-row" onclick="toggleSetting('sound','Button Sounds')"><div class="set-row-ico">🔊</div><div class="set-row-body"><div>Button Sounds</div><div id="valSetSound" class="set-row-val">ON</div></div><span>›</span></div>
+  <div class="set-row" onclick="toggleSetting('notif','Notifications')"><div class="set-row-ico">🔔</div><div class="set-row-body"><div>Notifications</div><div id="valSetNotif" class="set-row-val">ON</div></div><span>›</span></div>
+  <div class="set-row" onclick="openHistoryManager()"><div class="set-row-ico">↺</div><div class="set-row-body"><div>Manage all history</div><div class="set-row-val">Clear search or watch history</div></div><span>›</span></div>
+  <div class="set-row" onclick="toggleSetting('privacy','Owner-edit lock')"><div class="set-row-ico">🔒</div><div class="set-row-body"><div>Privacy & Owner-Edit Lock</div><div id="valSetPrivacy" class="set-row-val">ON</div></div><span>›</span></div>
+  <div class="set-sec-title">Video and audio preferences</div>
+  <div class="set-row" onclick="openQualityPicker()"><div class="set-row-ico">HD</div><div class="set-row-body"><div>Quality</div><div id="valSetQuality" class="set-row-val">Auto (HD)</div></div><span>›</span></div>
+  <div class="set-row" onclick="toggleSetting('datasave','Data saving')"><div class="set-row-ico">📶</div><div class="set-row-body"><div>Data saving</div><div id="valSetDatasave" class="set-row-val">OFF</div></div><span>›</span></div>
+  <div class="set-row" onclick="toggleSetting('autoplay','Autoplay')"><div class="set-row-ico">▶</div><div class="set-row-body"><div>Playback Autoplay</div><div id="valSetAutoplay" class="set-row-val">ON</div></div><span>›</span></div>
+  <div class="set-sec-title">Help and policy</div>
+  <div class="set-row" onclick="openInfoModal('Terms of Service','Nyvox allows family-friendly, original, copyright-safe videos only. Only the video owner can edit their own uploads.')"><div class="set-row-ico">📄</div><div class="set-row-body"><div>Terms of Service</div></div><span>›</span></div>
+  <div class="set-row" onclick="openInfoModal('About Nyvox','Nyvox - Video Tribe v1.1\nCreated by Supun Nirmal Weerasinghe • Sri Lanka')"><div class="set-row-ico">ℹ️</div><div class="set-row-body"><div>About</div><div class="set-row-val">Nyvox - Video Tribe v1.1</div></div><span>›</span></div>
+</div>
+
+<!-- UPLOAD / EDIT VIEW -->
+<div id="uploadView" class="hidden">
+  <div class="sub-topbar"><button class="back-arrow" onclick="closeUpload()">←</button><h2 id="uploadHeaderTitle" style="font-size:18px">Add details</h2></div>
+  <div class="up-scroll">
+    <div id="upThumbPreview" class="up-thumb">
+      <button class="up-thumb-edit" onclick="document.getElementById('thumbFileInput').click()">✏️</button>
+      <span id="upTypeBadge" class="up-type-badge">📺 Regular Video</span>
+      <div id="upThumbText" style="text-align:center;font-size:13px;opacity:.9">🖼️ Tap ✏️ to pick Thumbnail</div>
+      <button class="up-video-btn" onclick="document.getElementById('videoFileInput').click()">🎬 Pick Video</button>
+      <input id="thumbFileInput" type="file" accept="image/*" class="hidden" onchange="onThumbPicked(event)">
+      <input id="videoFileInput" type="file" accept="video/*" class="hidden" onchange="onVideoPicked(event)">
+    </div>
+    <div class="type-toggle-row">
+      <button id="typeRegularBtn" class="type-pill active" onclick="setUploadType('regular')">📺 Regular Video</button>
+      <button id="typeShortBtn" class="type-pill" onclick="setUploadType('short')">⚡ Short Video</button>
+    </div>
+    <div class="up-creator"><div class="avatar" id="upAvatar">S</div><div><div id="upCreatorName" style="font-size:14px;font-weight:600">Supun Nirmal</div><div id="upCreatorHandle" style="font-size:12px;color:#9ca3af">@supunnirmal</div></div></div>
+    <input id="uTitle" class="up-title-input" type="text" placeholder="Create a title (type @ to mention a channel)">
+    <div class="up-row" onclick="pickChoice('visibility','Visibility',['Public','Unlisted','Private'])"><div class="up-row-ico">🌐</div><div class="up-row-body"><div class="up-row-label">Visibility</div><div id="valVisibility" class="up-row-val">Public</div></div><span>›</span></div>
+    <div class="up-row" onclick="pickChoice('audience','Audience',['No, it\'s not Made for Kids','Yes, it\'s Made for Kids'])"><div class="up-row-ico">👥</div><div class="up-row-body"><div class="up-row-label">Audience</div><div id="valAudience" class="up-row-val">No, it's not Made for Kids</div></div><span>›</span></div>
+    <div class="up-row" onclick="openDescEditor()"><div class="up-row-ico">☰</div><div class="up-row-body"><div class="up-row-label">Description (max 100,000 chars)</div><div id="valDescription" class="up-row-val">Add description</div></div><span>›</span></div>
+    <div id="extraRows">
+      <div class="up-row" onclick="pickText('location','Location','Sri Lanka, Colombo')"><div class="up-row-ico">📍</div><div class="up-row-body"><div id="valLocation" class="up-row-val">Location</div></div><span>›</span></div>
+      <div class="up-row" onclick="pickChoice('category','Category',['Tribe','Music','Live','Gaming'])"><div class="up-row-ico">📑</div><div class="up-row-body"><div class="up-row-label">Add to playlists</div><div id="valCategory" class="up-row-val">Tribe</div></div><span>＋</span></div>
+      <div class="up-row" onclick="pickChoice('promo','Paid promotion',['No paid promotion','Includes paid promotion'])"><div class="up-row-ico">💰</div><div class="up-row-body"><div id="valPromo" class="up-row-val">No paid promotion</div></div><span>›</span></div>
+      <div class="up-row" onclick="pickChoice('community','Community',['Collaborations, Comments, Remixing, React live','Comments only','Comments off'])"><div class="up-row-ico">💬</div><div class="up-row-body"><div class="up-row-label">Community</div><div id="valCommunity" class="up-row-val">Collaborations, Comments, Remixing, React live</div></div><span>›</span></div>
+      <div class="up-row" onclick="pickText('tags','AI use, Tags','#srilanka #nyvox')"><div class="up-row-ico">☑️</div><div class="up-row-body"><div class="up-row-label">Attributes</div><div id="valTags" class="up-row-val">AI use, Tags</div></div><span>›</span></div>
+    </div>
+    <div class="show-toggle-wrap"><button id="showToggleBtn" class="show-toggle-btn" onclick="toggleExtraRows()">Show less ∧</button></div>
+    <div class="coppa-note">Comply with child safety laws (COPPA). Only the video owner can edit their own uploads anytime.</div>
+  </div>
+  <div class="up-footer"><button id="uploadSubmitBtn" class="up-submit-btn" onclick="publishVideo()">Upload</button></div>
+</div>
+
+<!-- DESCRIPTION EDITOR -->
+<div id="descView" class="hidden">
+  <div class="sub-topbar"><button class="back-arrow" onclick="closeDescEditor()">←</button><h2 style="font-size:18px">Add description</h2></div>
+  <div class="desc-body">
+    <textarea id="descTextarea" class="desc-textarea" maxlength="100000" placeholder="වීඩියෝ එක ගැන විස්තරය ලියන්න...&#10;&#10;Enter ඔබලා පේළි පහළට ගන්න!" oninput="updateDescCounter()"></textarea>
+    <div class="desc-counter-row"><span>Enter = New line</span><span id="descCounter">0 / 100,000</span></div>
+  </div>
+  <div class="up-footer"><button class="up-submit-btn" onclick="saveDescEditor()">Save Description</button></div>
+</div>
+
+<!-- PICKER SHEET -->
+<div id="pickerModal" class="picker-backdrop hidden" onclick="if(event.target===this)closePicker()">
+  <div class="picker-sheet"><h4 id="pickerTitle">Select</h4><div id="pickerBody"></div></div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<nav>
+  <button id="navHome" class="active" onclick="goHome()"><span class="ico">🏠</span><span data-i18n="home">Home</span></button>
+  <button id="navShorts" onclick="openShortsFeed()"><span class="ico">⚡</span><span data-i18n="shorts">Shorts</span></button>
+  <button onclick="openUpload()"><span class="ico">➕</span><span data-i18n="upload">Upload</span></button>
+  <a href="https://pitchandgoal.github.io/HELAI/" target="_blank"><span class="ico">🤖</span>HelAI</a>
+  <button id="navProfile" onclick="openProfile()"><span class="ico">👤</span><span data-i18n="profile">Profile</span></button>
+</nav>
+
+<script>
+const i18n={
+  si:{name:'සිංහල (Sinhala)',dir:'ltr',home:'මුල් පිටුව',shorts:'Shorts',upload:'Upload',profile:'ගිණුම',settings:'සැකසුම්',languages:'භාෂාවන්',join:'එකතු වන්න',edit:'සංස්කරණය',comments:'අදහස්',send:'යවන්න',viewChannel:'චැනල් එක',history:'ඉතිහාසය',library:'පුස්තකාලය'},
+  'en-GB':{name:'English (UK)',dir:'ltr',home:'Home',shorts:'Shorts',upload:'Upload',profile:'Profile',settings:'Settings',languages:'Languages',join:'Join',edit:'Edit',comments:'Comments',send:'Send',viewChannel:'View channel',history:'History',library:'Library'},
+  'en-US':{name:'English (US)',dir:'ltr',home:'Home',shorts:'Shorts',upload:'Upload',profile:'You',settings:'Settings',languages:'Languages',join:'Join',edit:'Edit',comments:'Comments',send:'Send',viewChannel:'View channel',history:'History',library:'Library'},
+  ta:{name:'தமிழ் (Tamil)',dir:'ltr',home:'முகப்பு',shorts:'Shorts',upload:'பதிவேற்று',profile:'சுயவிவரம்',settings:'அமைப்புகள்',languages:'மொழிகள்',join:'சேர்',edit:'திருத்து',comments:'கருத்துகள்',send:'அனுப்பு',viewChannel:'சேனல் பார்',history:'வரலாறு',library:'நூலகம்'},
+  hi:{name:'हिन्दी (Hindi)',dir:'ltr',home:'होम',shorts:'Shorts',upload:'अपलोड',profile:'प्रोफ़ाइल',settings:'सेटिंग्स',languages:'भाषाएँ',join:'जॉइन',edit:'एडिट',comments:'टिप्पणियाँ',send:'भेजें',viewChannel:'चैनल देखें',history:'इतिहास',library:'लाइब्रेरी'},
+  ar:{name:'العربية (Arabic)',dir:'rtl',home:'الرئيسية',shorts:'Shorts',upload:'رفع',profile:'حسابي',settings:'الإعدادات',languages:'اللغات',join:'انضم',edit:'تعديل',comments:'التعليقات',send:'إرسال',viewChannel:'عرض القناة',history:'السجل',library:'المكتبة'},
+  fr:{name:'Français (French)',dir:'ltr',home:'Accueil',shorts:'Shorts',upload:'Publier',profile:'Profil',settings:'Paramètres',languages:'Langues',join:'Rejoindre',edit:'Modifier',comments:'Commentaires',send:'Envoyer',viewChannel:'Voir la chaîne',history:'Historique',library:'Bibliothèque'},
+  zh:{name:'中文 (Chinese)',dir:'ltr',home:'首页',shorts:'短视频',upload:'上传',profile:'我的',settings:'设置',languages:'语言',join:'加入',edit:'编辑',comments:'评论',send:'发送',viewChannel:'查看频道',history:'历史记录',library:'媒体库'},
+  ja:{name:'日本語 (Japanese)',dir:'ltr',home:'ホーム',shorts:'ショート',upload:'投稿',profile:'マイページ',settings:'設定',languages:'言語',join:'参加',edit:'編集',comments:'コメント',send:'送信',viewChannel:'チャンネル',history:'履歴',library:'ライブラリ'},
+  es:{name:'Español (Spanish)',dir:'ltr',home:'Inicio',shorts:'Shorts',upload:'Subir',profile:'Perfil',settings:'Ajustes',languages:'Idiomas',join:'Unirse',edit:'Editar',comments:'Comentarios',send:'Enviar',viewChannel:'Ver canal',history:'Historial',library:'Biblioteca'},
+  de:{name:'Deutsch (German)',dir:'ltr',home:'Start',shorts:'Shorts',upload:'Hochladen',profile:'Profil',settings:'Einstellungen',languages:'Sprachen',join:'Beitreten',edit:'Bearbeiten',comments:'Kommentare',send:'Senden',viewChannel:'Kanal',history:'Verlauf',library:'Mediathek'},
+  pt:{name:'Português (Portuguese)',dir:'ltr',home:'Início',shorts:'Shorts',upload:'Enviar',profile:'Perfil',settings:'Configurações',languages:'Idiomas',join:'Entrar',edit:'Editar',comments:'Comentários',send:'Enviar',viewChannel:'Ver canal',history:'Histórico',library:'Biblioteca'},
+  ko:{name:'한국어 (Korean)',dir:'ltr',home:'홈',shorts:'쇼츠',upload:'업로드',profile:'프로필',settings:'설정',languages:'언어',join:'가입',edit:'수정',comments:'댓글',send:'보내기',viewChannel:'채널 보기',history:'기록',library:'보관함'},
+  ru:{name:'Русский (Russian)',dir:'ltr',home:'Главная',shorts:'Shorts',upload:'Загрузить',profile:'Профиль',settings:'Настройки',languages:'Языки',join:'Вступить',edit:'Изменить',comments:'Комментарии',send:'Отправить',viewChannel:'Мой канал',history:'История',library:'Библиотека'}
+};
+
+const defaultVideos=[
+  {id:'v1',title:'🔥 Nyvox First Demo Video | Official Launch',creator:'@supunnirmal',avatar:'S',stats:'1.2K views • Today',description:'Nyvox - Video Tribe Official Launch!\n\nCreated by Supun Nirmal Weerasinghe • Sri Lanka.',duration:'0:15',type:'regular',category:'Tribe',thumbUrl:'',likes:120,isOwner:true,src:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4'},
+  {id:'v2',title:'🚀 Made in Sri Lanka — Video Tribe Platform',creator:'@nyvoxlk',avatar:'N',stats:'840 views • 2h ago',description:'HelAi සහ Nyvox සමඟ ලංකාවේම නිර්මාණය වුණු Video Tribe Platform එක.',duration:'0:20',type:'regular',category:'Music',thumbUrl:'',likes:95,isOwner:false,src:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4'},
+  {id:'s1',title:'Nyvox Short #1 • Sri Lanka 🔥',creator:'@supunnirmal',avatar:'S',stats:'510 views • New',description:'Quick Short Clip!',duration:'0:15',type:'short',category:'Tribe',thumbUrl:'',likes:64,isOwner:true,src:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4'},
+  {id:'s2',title:'Quick Demo Clip • Tribe ⚡',creator:'@nyvoxlk',avatar:'N',stats:'320 views • 1h ago',description:'',duration:'0:12',type:'short',category:'Gaming',thumbUrl:'',likes:41,isOwner:false,src:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4'}
+];
+
+let profile=JSON.parse(localStorage.getItem('nyvox_profile')||'{"name":"Supun Nirmal","handle":"@supunnirmal","banner":"","avatar":""}');
+let settings=JSON.parse(localStorage.getItem('nyvox_settings')||'{"sound":true,"notif":true,"privacy":true,"datasave":false,"autoplay":true,"quality":"Auto (HD)"}');
+let savedUploads=JSON.parse(localStorage.getItem('nyvox_uploads')||'[]');
+let videos=[...savedUploads,...defaultVideos];
+let searchHistory=JSON.parse(localStorage.getItem('nyvox_search_hist')||'["Supun Nirmal","popular sinhala songs"]');
+let watchHistory=JSON.parse(localStorage.getItem('nyvox_watch_hist')||'[]');
+let likedIds=JSON.parse(localStorage.getItem('nyvox_liked_ids')||'[]');
+let savedIds=JSON.parse(localStorage.getItem('nyvox_saved_ids')||'[]');
+let commentsMap=JSON.parse(localStorage.getItem('nyvox_c_map')||'{}');
+let currentLang=localStorage.getItem('nyvox_lang')||'si';
+let activeFilter='All',currentVideo=videos[0],editingVideoId=null,adTimer=null,joined=false,extraOpen=true,draft=resetDraft();
+
+/* ===== BUTTON CLICK SOUND (Web Audio API — zero external files!) ===== */
+let audioCtx=null;
+function playClick(){
+  if(!settings.sound)return;
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended')audioCtx.resume();
+    const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+    osc.type='sine';osc.frequency.setValueAtTime(620,audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(280,audioCtx.currentTime+0.045);
+    gain.gain.setValueAtTime(0.08,audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+0.05);
+    osc.connect(gain);gain.connect(audioCtx.destination);
+    osc.start();osc.stop(audioCtx.currentTime+0.055);
+  }catch(e){}
+}
+document.addEventListener('click',e=>{if(e.target.closest('button,a,.feed-card,.short-card,.set-row,.up-row,.search-ch-card,.history-row'))playClick()},true);
+
+function resetDraft(){return{type:'regular',thumbUrl:'',videoUrl:'',visibility:'Public',audience:"No, it's not Made for Kids",description:'',location:'',category:'Tribe',promo:'No paid promotion',community:'Collaborations, Comments, Remixing, React live',tags:''}}
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
+function showView(id){
+  ['homeView','shortsFeedView','searchView','watchView','profileView','channelView','settingsView'].forEach(v=>document.getElementById(v).classList.toggle('hidden',v!==id));
+  document.getElementById('navHome').classList.toggle('active',id==='homeView');
+  document.getElementById('navShorts').classList.toggle('active',id==='shortsFeedView');
+  document.getElementById('navProfile').classList.toggle('active',id==='profileView'||id==='channelView');
+  if(id!=='shortsFeedView')document.querySelectorAll('#shortsFeedView video').forEach(v=>v.pause());
+  window.scrollTo(0,0);
+}
+function syncProfileUI(){
+  const init=profile.name.charAt(0).toUpperCase()||'S';
+  ['pAvatar','chAvatar','upAvatar'].forEach(i=>{
+    const el=document.getElementById(i);
+    if(profile.avatar){el.style.backgroundImage=`url('${profile.avatar}')`;el.textContent='';}
+    else{el.style.backgroundImage='';el.textContent=init;}
+  });
+  const ban=document.getElementById('channelBanner'),bTxt=document.getElementById('bannerDefaultText');
+  if(profile.banner){ban.style.backgroundImage=`url('${profile.banner}')`;bTxt.style.display='none';}
+  else{ban.style.backgroundImage='';bTxt.style.display='block';}
+  ['pName','chName','chTopName','upCreatorName'].forEach(i=>document.getElementById(i).textContent=profile.name);
+  document.getElementById('pHandle').textContent=profile.handle+' • Sri Lanka';
+  document.getElementById('chHandle').textContent=profile.handle+' • Tribe Owner';
+  document.getElementById('upCreatorHandle').textContent=profile.handle;
+  document.getElementById('setAcctVal').textContent=profile.name+' • '+profile.handle;
+}
+function onBannerPicked(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();r.onload=ev=>{profile.banner=ev.target.result;try{localStorage.setItem('nyvox_profile',JSON.stringify(profile))}catch(x){}syncProfileUI();showToast('✅ Channel Banner updated!')};r.readAsDataURL(f);
+}
+function onAvatarPicked(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();r.onload=ev=>{profile.avatar=ev.target.result;try{localStorage.setItem('nyvox_profile',JSON.stringify(profile))}catch(x){}syncProfileUI();showToast('✅ Profile Photo updated!')};r.readAsDataURL(f);
+}
+function syncSettingsUI(){
+  document.getElementById('valSetSound').textContent=settings.sound?'ON':'OFF';
+  document.getElementById('valSetNotif').textContent=settings.notif?'ON':'OFF';
+  document.getElementById('valSetPrivacy').textContent=settings.privacy?'ON':'OFF';
+  document.getElementById('valSetDatasave').textContent=settings.datasave?'ON':'OFF';
+  document.getElementById('valSetAutoplay').textContent=settings.autoplay?'ON':'OFF';
+  document.getElementById('valSetQuality').textContent=settings.quality;
+}
+function applyLanguage(code){if(!i18n[code])code='si';currentLang=code;localStorage.setItem('nyvox_lang',code);document.documentElement.dir=i18n[code].dir;document.getElementById('currentLangLabel').textContent=i18n[code].name;document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n');if(i18n[code][k])el.textContent=i18n[code][k]})}
+
+syncProfileUI();syncSettingsUI();applyLanguage(currentLang);renderFeed();
+
+function setFilter(cat,el){activeFilter=cat;document.querySelectorAll('#chipsBar .chip').forEach(c=>c.classList.remove('active'));if(el)el.classList.add('active');renderFeed()}
+function renderFeed(){
+  const feedEl=document.getElementById('videoFeed'),shortsGrid=document.getElementById('shortsGrid'),shortsSec=document.getElementById('shortsSection');
+  const reg=videos.filter(v=>v.type==='regular'&&(activeFilter==='All'||v.category===activeFilter));
+  const sho=videos.filter(v=>v.type==='short'&&(activeFilter==='All'||activeFilter==='Shorts'||v.category===activeFilter));
+  feedEl.innerHTML=reg.length?reg.map((v,i)=>{
+    const st=v.thumbUrl?`style="background-image:url('${v.thumbUrl}')"`:'',gc=v.thumbUrl?'':'g'+(i%3);
+    const ov=v.thumbUrl?'':`<div class="thumb-label">${esc(v.title)}</div><div class="thumb-sub">Tap to watch • 5s Ad</div>`;
+    const isL=likedIds.includes(v.id),isS=savedIds.includes(v.id);
+    const editBtn=v.isOwner?`<button class="owner-pill" onclick="event.stopPropagation();openEditVideo('${v.id}')">✏️ ${i18n[currentLang].edit}</button>`:'';
+    return `<div class="feed-card" onclick="openWatchById('${v.id}')">
+      <div class="thumb ${gc}" ${st}>${ov}<span class="duration">${esc(v.duration||'New')}</span></div>
+      <div class="feed-meta"><div class="avatar">${esc(v.avatar||'N')}</div><div class="meta-text"><div class="meta-title">${esc(v.title)}</div><div class="meta-sub">${esc(v.creator)} • ${esc(v.stats)}</div></div></div>
+      <div class="feed-mini-bar">
+        <button class="mini-btn ${isL?'active':''}" onclick="event.stopPropagation();toggleLikeById('${v.id}')">👍 ${v.likes+(isL?1:0)}</button>
+        <button class="mini-btn" onclick="event.stopPropagation();openWatchById('${v.id}',true)">💬 ${(commentsMap[v.id]||[]).length}</button>
+        <button class="mini-btn ${isS?'active':''}" onclick="event.stopPropagation();toggleBookmark('${v.id}')">🔖</button>
+        <button class="mini-btn" onclick="event.stopPropagation();openCardMenu('${v.id}')">⋯</button>
+        ${editBtn}
+      </div></div>`;
+  }).join(''):'<div class="empty-msg">No videos in this category yet.</div>';
+  shortsSec.classList.toggle('hidden',!sho.length);
+  shortsGrid.innerHTML=sho.map((v,i)=>`<div class="short-card ${v.thumbUrl?'':'sg'+(i%2)}" ${v.thumbUrl?`style="background-image:url('${v.thumbUrl}')"`:''} onclick="openShortsFeed('${v.id}')">${i===0?'<span class="short-badge">New</span>':''}<div class="short-title">${esc(v.title)}</div></div>`).join('');
+}
+
+/* ===== 9:16 VERTICAL SCROLLABLE SHORTS FEED ===== */
+function openShortsFeed(startId){
+  const list=videos.filter(v=>v.type==='short');
+  const box=document.getElementById('shortsFeedView');
+  if(!list.length){box.innerHTML='<div class="empty-msg" style="margin-top:40vh">No Shorts yet. Upload one with ⚡ Short Video!</div>';showView('shortsFeedView');return}
+  box.innerHTML=list.map(v=>{
+    const isL=likedIds.includes(v.id),isS=savedIds.includes(v.id),cc=(commentsMap[v.id]||[]).length;
+    const editBtn=v.isOwner?`<button class="rail-btn" onclick="openEditVideo('${v.id}')"><div class="rail-ico">✏️</div>Edit</button>`:'';
+    return `<div class="short-reel" id="reel_${v.id}">
+      <video src="${v.src}" playsinline loop muted onclick="this.paused?this.play():this.pause()"></video>
+      <div class="short-reel-grad"></div>
+      <div class="short-reel-top"><span class="short-reel-pill">⚡ Shorts</span><button class="short-reel-pill" onclick="openSearch()">🔍</button></div>
+      <div class="short-rail">
+        <button class="rail-btn ${isL?'liked':''}" onclick="toggleShortLike('${v.id}',this)"><div class="rail-ico">👍</div><span>${v.likes+(isL?1:0)}</span></button>
+        <button class="rail-btn" onclick="openShortsComments('${v.id}')"><div class="rail-ico">💬</div><span>${cc}</span></button>
+        <button class="rail-btn" onclick="shareVideo('${v.id}')"><div class="rail-ico">↗</div><span>Share</span></button>
+        <button class="rail-btn ${isS?'liked':''}" onclick="toggleBookmark('${v.id}');openShortsFeed('${v.id}')"><div class="rail-ico">🔖</div><span>Save</span></button>
+        ${editBtn}
+      </div>
+      <div class="short-bottom">
+        <div class="short-creator"><div class="avatar-sm">${esc(v.avatar||'N')}</div><strong style="font-size:13.5px">${esc(v.creator)}</strong><button class="short-join ${joined?'joined':''}" onclick="toggleTribe();this.textContent=joined?'Joined ✓':'Join'">${joined?'Joined ✓':'Join'}</button></div>
+        <div class="short-cap">${esc(v.title)}</div>
+      </div>
+    </div>`;
+  }).join('');
+  showView('shortsFeedView');
+  if(startId){const el=document.getElementById('reel_'+startId);if(el)el.scrollIntoView()}
+  const firstVid=box.querySelector('video');if(firstVid)firstVid.play().catch(()=>{});
+}
+function toggleShortLike(id,btn){
+  toggleLikeById(id);
+  const v=videos.find(x=>x.id===id),isL=likedIds.includes(id);
+  btn.classList.toggle('liked',isL);btn.querySelector('span').textContent=v.likes+(isL?1:0);
+}
+function openShortsComments(id){
+  currentVideo=videos.find(x=>x.id===id);
+  const arr=commentsMap[id]||[];
+  document.getElementById('pickerTitle').textContent='💬 Comments ('+arr.length+')';
+  document.getElementById('pickerBody').innerHTML=`<div class="comment-form"><input id="scInput" placeholder="Write a comment..."><button onclick="addShortComment('${id}')">Send</button></div>`+(arr.map(t=>`<div class="c-item"><b>Member:</b> ${esc(t)}</div>`).join('')||'<div class="empty-msg">No comments yet.</div>');
+  document.getElementById('pickerModal').classList.remove('hidden');
+}
+function addShortComment(id){
+  const tx=document.getElementById('scInput').value.trim();if(!tx)return;
+  if(!commentsMap[id])commentsMap[id]=[];commentsMap[id].unshift(tx);
+  localStorage.setItem('nyvox_c_map',JSON.stringify(commentsMap));openShortsComments(id);
+}
+
+/* ===== SEARCH WITH CHANNEL RESULTS + HISTORY ===== */
+function openSearch(){showView('searchView');const inp=document.getElementById('searchInput');inp.value='';renderSearchHistory();setTimeout(()=>inp.focus(),80)}
+function renderSearchHistory(){
+  document.getElementById('searchResults').innerHTML=searchHistory.length?searchHistory.map((q,i)=>`<div class="history-row" onclick="document.getElementById('searchInput').value='${esc(q)}';runSearch('${esc(q)}')"><span>↺</span><span style="flex:1">${esc(q)}</span><button class="ico-btn" style="font-size:14px;color:#9ca3af" onclick="event.stopPropagation();removeSearchHistory(${i})">✕</button></div>`).join(''):'<div class="empty-msg">No search history</div>';
+}
+function removeSearchHistory(i){searchHistory.splice(i,1);localStorage.setItem('nyvox_search_hist',JSON.stringify(searchHistory));renderSearchHistory()}
+function runSearch(query){
+  const q=query.trim().toLowerCase();if(!q){renderSearchHistory();return}
+  let html='';
+  // Match User Channel by name or handle!
+  if(profile.name.toLowerCase().includes(q)||profile.handle.toLowerCase().includes(q)||'nyvox'.includes(q)){
+    const bg=profile.avatar?`style="background-image:url('${profile.avatar}')"`:'';
+    html+=`<div class="search-ch-card" onclick="saveSearchHistory('${esc(query)}');openChannel()">
+      <div class="avatar" style="width:46px;height:46px" ${bg}>${profile.avatar?'':esc(profile.name.charAt(0).toUpperCase())}</div>
+      <div style="flex:1"><div style="font-size:15px;font-weight:700">${esc(profile.name)}</div><div style="font-size:12px;color:#9ca3af">${esc(profile.handle)} • Channel</div></div>
+      <button class="sub-pill">View</button>
+    </div>`;
+  }
+  const hits=videos.filter(v=>(v.title+' '+v.creator+' '+(v.description||'')+' '+(v.tags||'')).toLowerCase().includes(q));
+  html+=hits.map((v,i)=>`<div class="search-result-row" onclick="saveSearchHistory('${esc(query)}');${v.type==='short'?`openShortsFeed('${v.id}')`:`openWatchById('${v.id}')`}"><div class="search-thumb ${v.thumbUrl?'':'g'+(i%3)}" ${v.thumbUrl?`style="background-image:url('${v.thumbUrl}')"`:''}>${v.thumbUrl?'':(v.type==='short'?'⚡':'▶')}</div><div><div style="font-size:13.5px;font-weight:600">${esc(v.title)}</div><div style="font-size:11.5px;color:#9ca3af">${esc(v.creator)} • ${esc(v.stats)}</div></div></div>`).join('');
+  document.getElementById('searchResults').innerHTML=html||'<div class="empty-msg">No matching videos or channels found.</div>';
+}
+function saveSearchHistory(q){const t=q.trim();if(!t)return;searchHistory=[t,...searchHistory.filter(x=>x.toLowerCase()!==t.toLowerCase())].slice(0,12);localStorage.setItem('nyvox_search_hist',JSON.stringify(searchHistory))}
+function startVoiceSearch(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){showToast('🎤 Voice Search Chrome (GitHub Pages) වලදී වැඩ කරයි!');return}
+  try{const rec=new SR();rec.lang=currentLang;rec.onresult=e=>{const t=e.results[0][0].transcript;document.getElementById('searchInput').value=t;saveSearchHistory(t);runSearch(t)};rec.onerror=()=>showToast('🎤 Mic permission allow කරන්න (Chrome වලින්)');rec.start();showToast('🎤 Listening...')}catch(e){showToast('🎤 Voice Search Chrome වලින් Open කරන්න!')}
+}
+
+/* ===== CARD MENU, PROFILE, CHANNEL, SETTINGS ===== */
+function openCardMenu(id){
+  const v=videos.find(x=>x.id===id);if(!v)return;
+  document.getElementById('pickerTitle').textContent=v.title.slice(0,36);
+  let html=`<button class="picker-opt" onclick="toggleBookmark('${id}');closePicker()">🔖 ${savedIds.includes(id)?'Remove Bookmark':'Save to Library'}</button><button class="picker-opt" onclick="shareVideo('${id}');closePicker()">↗ Share Video</button>`;
+  if(v.isOwner)html+=`<button class="picker-opt" onclick="closePicker();openEditVideo('${id}')">✏️ Edit Video & Thumbnail</button><button class="picker-opt danger" onclick="deleteVideo('${id}');closePicker()">🗑 Delete Video</button>`;
+  document.getElementById('pickerBody').innerHTML=html;document.getElementById('pickerModal').classList.remove('hidden');
+}
+function deleteVideo(id){const v=videos.find(x=>x.id===id);if(!v||!v.isOwner)return;videos=videos.filter(x=>x.id!==id);persistUploads();renderFeed();if(!document.getElementById('channelView').classList.contains('hidden'))openChannel();showToast('🗑 Video deleted')}
+function openNotifications(){document.getElementById('pickerTitle').textContent='🔔 Notifications';document.getElementById('pickerBody').innerHTML=`<div class="picker-opt">🚀 Welcome to Nyvox - Video Tribe!</div><div class="picker-opt">⚡ Try the new 9:16 vertical Shorts feed!</div>`;document.getElementById('pickerModal').classList.remove('hidden')}
+function openProfile(){renderWatchHistory();renderLibrary('liked',document.querySelector('#profileView .chip'));showView('profileView')}
+function renderWatchHistory(){
+  const hv=watchHistory.map(id=>videos.find(v=>v.id===id)).filter(Boolean);
+  document.getElementById('watchHistoryRow').innerHTML=hv.length?hv.map((v,i)=>`<div class="h-card" onclick="openWatchById('${v.id}')"><div class="h-thumb ${v.thumbUrl?'':'g'+(i%3)}" ${v.thumbUrl?`style="background-image:url('${v.thumbUrl}')"`:''}>${v.thumbUrl?'':esc(v.title.slice(0,22))}</div><div style="font-size:12px;font-weight:600">${esc(v.title.slice(0,28))}</div></div>`).join(''):'<div style="font-size:12px;color:#9ca3af;padding:6px">Watch a video to build history.</div>';
+}
+function renderLibrary(kind,el){
+  if(el){el.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));el.classList.add('active')}
+  const ids=kind==='saved'?savedIds:likedIds,lv=ids.map(id=>videos.find(v=>v.id===id)).filter(Boolean);
+  document.getElementById('libraryRow').innerHTML=lv.length?lv.map((v,i)=>`<div class="h-card" onclick="openWatchById('${v.id}')"><div class="h-thumb ${v.thumbUrl?'':'g'+(i%3)}" ${v.thumbUrl?`style="background-image:url('${v.thumbUrl}')"`:''}>${kind==='saved'?'🔖 Saved':'👍 Liked'}</div><div style="font-size:12px;font-weight:600">${esc(v.title.slice(0,26))}</div></div>`).join(''):`<div style="font-size:12px;color:#9ca3af;padding:6px">No ${kind} videos yet.</div>`;
+}
+function openChannel(){renderChannelVideos('all',document.querySelector('#channelView .chip'));showView('channelView')}
+function renderChannelVideos(kind,el){
+  if(el){el.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));el.classList.add('active')}
+  const mv=videos.filter(v=>v.isOwner&&(kind==='all'||v.type===kind));
+  document.getElementById('myVideosList').innerHTML=mv.length?mv.map((v,i)=>`<div class="search-result-row" onclick="${v.type==='short'?`openShortsFeed('${v.id}')`:`openWatchById('${v.id}')`}"><div class="search-thumb ${v.thumbUrl?'':'g'+(i%3)}" ${v.thumbUrl?`style="background-image:url('${v.thumbUrl}')"`:''}>${v.thumbUrl?'':(v.type==='short'?'⚡':'▶')}</div><div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:600">${esc(v.title)}</div><div style="font-size:11.5px;color:#9ca3af">${esc(v.stats)}</div></div><button class="owner-pill" onclick="event.stopPropagation();openEditVideo('${v.id}')">✏️ ${i18n[currentLang].edit}</button></div>`).join(''):'<div class="empty-msg">No uploaded videos yet.</div>';
+}
+function openEditProfile(){
+  document.getElementById('pickerTitle').textContent='✏️ Edit Channel';
+  document.getElementById('pickerBody').innerHTML=`<input id="epName" class="picker-input" value="${esc(profile.name)}" placeholder="Channel Name"><input id="epHandle" class="picker-input" value="${esc(profile.handle)}" placeholder="@handle"><button class="picker-opt" onclick="document.getElementById('bannerFileInput').click()">🖼️ Change Banner Photo</button><button class="picker-opt" onclick="document.getElementById('avatarFileInput').click()">👤 Change Profile Photo</button><button class="picker-save" onclick="saveProfile()">Save</button>`;
+  document.getElementById('pickerModal').classList.remove('hidden');
+}
+function saveProfile(){
+  profile.name=document.getElementById('epName').value.trim()||'Supun Nirmal';
+  let h=document.getElementById('epHandle').value.trim()||'@supunnirmal';if(!h.startsWith('@'))h='@'+h;profile.handle=h;
+  try{localStorage.setItem('nyvox_profile',JSON.stringify(profile))}catch(e){}syncProfileUI();closePicker();showToast('✅ Channel updated!');
+}
+function openSettings(){syncSettingsUI();showView('settingsView')}
+function openLanguagePicker(){document.getElementById('pickerTitle').textContent='🌐 '+i18n[currentLang].languages;document.getElementById('pickerBody').innerHTML=Object.entries(i18n).map(([c,d])=>`<button class="picker-opt" onclick="applyLanguage('${c}');closePicker();showToast('✅ ${d.name}')">${d.name} ${c===currentLang?'✓':''}</button>`).join('');document.getElementById('pickerModal').classList.remove('hidden')}
+function toggleSetting(k,label){settings[k]=!settings[k];localStorage.setItem('nyvox_settings',JSON.stringify(settings));syncSettingsUI();showToast(`${label}: ${settings[k]?'ON':'OFF'}`)}
+function openQualityPicker(){document.getElementById('pickerTitle').textContent='HD Video Quality';document.getElementById('pickerBody').innerHTML=['Auto (HD)','1080p','720p','480p','360p'].map(q=>`<button class="picker-opt" onclick="settings.quality='${q}';localStorage.setItem('nyvox_settings',JSON.stringify(settings));syncSettingsUI();closePicker();showToast('Quality: ${q}')">${q} ${settings.quality===q?'✓':''}</button>`).join('');document.getElementById('pickerModal').classList.remove('hidden')}
+function openHistoryManager(){document.getElementById('pickerTitle').textContent='↺ Manage History';document.getElementById('pickerBody').innerHTML=`<button class="picker-opt danger" onclick="searchHistory=[];localStorage.setItem('nyvox_search_hist','[]');closePicker();showToast('Search history cleared')">Clear Search History</button><button class="picker-opt danger" onclick="watchHistory=[];localStorage.setItem('nyvox_watch_hist','[]');closePicker();showToast('Watch history cleared')">Clear Watch History</button>`;document.getElementById('pickerModal').classList.remove('hidden')}
+function openInfoModal(t,txt){document.getElementById('pickerTitle').textContent=t;document.getElementById('pickerBody').innerHTML=`<div style="font-size:13.5px;color:#d1d5db;white-space:pre-wrap;line-height:1.55;margin-bottom:14px">${esc(txt)}</div><button class="picker-save" onclick="closePicker()">OK</button>`;document.getElementById('pickerModal').classList.remove('hidden')}
+function closePicker(){document.getElementById('pickerModal').classList.add('hidden')}
+
+/* ===== UPLOAD / EDIT ===== */
+function openUpload(){editingVideoId=null;draft=resetDraft();document.getElementById('uploadHeaderTitle').textContent='Add details';document.getElementById('uploadSubmitBtn').textContent=i18n[currentLang].upload;syncUploadUI();document.getElementById('uploadView').classList.remove('hidden')}
+function openEditVideo(id){
+  const v=videos.find(x=>x.id===id);if(!v||!v.isOwner){showToast('🔒 Owner only!');return}
+  editingVideoId=v.id;draft={type:v.type||'regular',thumbUrl:v.thumbUrl||'',videoUrl:v.src||'',visibility:v.visibility||'Public',audience:v.audience||"No, it's not Made for Kids",description:v.description||'',location:v.location||'',category:v.category||'Tribe',promo:v.promo||'No paid promotion',community:v.community||'Collaborations, Comments, Remixing, React live',tags:v.tags||''};
+  document.getElementById('uploadHeaderTitle').textContent='Edit video';document.getElementById('uploadSubmitBtn').textContent='Save Changes';syncUploadUI();document.getElementById('uTitle').value=v.title;document.getElementById('uploadView').classList.remove('hidden');
+}
+function syncUploadUI(){
+  setUploadType(draft.type);document.getElementById('uTitle').value='';
+  document.getElementById('upThumbPreview').style.backgroundImage=draft.thumbUrl?`url('${draft.thumbUrl}')`:'';
+  document.getElementById('upThumbText').textContent=draft.thumbUrl?'':'🖼️ Tap ✏️ to pick Thumbnail';
+  document.getElementById('valVisibility').textContent=draft.visibility;document.getElementById('valAudience').textContent=draft.audience;
+  document.getElementById('valLocation').textContent=draft.location||'Location';document.getElementById('valCategory').textContent=draft.category;
+  document.getElementById('valPromo').textContent=draft.promo;document.getElementById('valCommunity').textContent=draft.community;document.getElementById('valTags').textContent=draft.tags||'AI use, Tags';
+  const p=draft.description.trim().replace(/\n+/g,' ');document.getElementById('valDescription').textContent=p?p.slice(0,38)+` (${draft.description.length.toLocaleString()})`:'Add description';
+}
+function closeUpload(){document.getElementById('uploadView').classList.add('hidden')}
+function setUploadType(t){draft.type=t;document.getElementById('typeRegularBtn').classList.toggle('active',t==='regular');document.getElementById('typeShortBtn').classList.toggle('active',t==='short');document.getElementById('upTypeBadge').textContent=t==='short'?'⚡ Short Video':'📺 Regular Video'}
+function toggleExtraRows(){extraOpen=!extraOpen;document.getElementById('extraRows').classList.toggle('hidden',!extraOpen);document.getElementById('showToggleBtn').textContent=extraOpen?'Show less ∧':'Show more ∨'}
+function onThumbPicked(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{draft.thumbUrl=ev.target.result;document.getElementById('upThumbPreview').style.backgroundImage=`url('${draft.thumbUrl}')`;document.getElementById('upThumbText').textContent='';showToast('✅ Thumbnail updated!')};r.readAsDataURL(f)}
+function onVideoPicked(e){const f=e.target.files[0];if(!f)return;draft.videoUrl=URL.createObjectURL(f);showToast('🎬 Video selected: '+f.name)}
+function openDescEditor(){const ta=document.getElementById('descTextarea');ta.value=draft.description||'';updateDescCounter();document.getElementById('descView').classList.remove('hidden');setTimeout(()=>ta.focus(),80)}
+function closeDescEditor(){document.getElementById('descView').classList.add('hidden')}
+function updateDescCounter(){document.getElementById('descCounter').textContent=document.getElementById('descTextarea').value.length.toLocaleString()+' / 100,000'}
+function saveDescEditor(){draft.description=document.getElementById('descTextarea').value;const p=draft.description.trim().replace(/\n+/g,' ');document.getElementById('valDescription').textContent=p?p.slice(0,38)+` (${draft.description.length.toLocaleString()})`:'Add description';closeDescEditor();showToast('✅ Description saved!')}
+function pickChoice(k,t,opts){document.getElementById('pickerTitle').textContent=t;document.getElementById('pickerBody').innerHTML=opts.map(o=>`<button class="picker-opt" onclick="saveChoice('${k}',\`${o.replace(/`/g,'')}\`)">${o}</button>`).join('');document.getElementById('pickerModal').classList.remove('hidden')}
+function saveChoice(k,v){draft[k]=v;const m={visibility:'valVisibility',audience:'valAudience',category:'valCategory',promo:'valPromo',community:'valCommunity'};if(m[k])document.getElementById(m[k]).textContent=v;closePicker()}
+function pickText(k,t,ph){document.getElementById('pickerTitle').textContent=t;document.getElementById('pickerBody').innerHTML=`<input id="pTextIn" class="picker-input" placeholder="${ph}" value="${esc(draft[k]||'')}"><button class="picker-save" onclick="saveText('${k}')">Save</button>`;document.getElementById('pickerModal').classList.remove('hidden');setTimeout(()=>document.getElementById('pTextIn').focus(),80)}
+function saveText(k){const v=document.getElementById('pTextIn').value.trim();draft[k]=v;const m={location:['valLocation','Location'],tags:['valTags','AI use, Tags']};if(m[k])document.getElementById(m[k][0]).textContent=v||m[k][1];closePicker()}
+function persistUploads(){try{const u=videos.filter(v=>v.id.startsWith('u_')).map(v=>({...v,src:(v.src||'').startsWith('blob:')?defaultVideos[0].src:v.src}));localStorage.setItem('nyvox_uploads',JSON.stringify(u))}catch(e){}}
+function publishVideo(){
+  const title=document.getElementById('uTitle').value.trim();if(!title){showToast('⚠️ Title එකක් ලියන්න!');return}
+  if(editingVideoId){
+    const v=videos.find(x=>x.id===editingVideoId);
+    if(v&&v.isOwner){Object.assign(v,{title,type:draft.type,thumbUrl:draft.thumbUrl,description:draft.description,visibility:draft.visibility,audience:draft.audience,location:draft.location,category:draft.category,promo:draft.promo,community:draft.community,tags:draft.tags,stats:'Edited • '+draft.visibility});if(draft.videoUrl)v.src=draft.videoUrl;persistUploads();closeUpload();renderFeed();if(!document.getElementById('channelView').classList.contains('hidden'))openChannel();if(!document.getElementById('shortsFeedView').classList.contains('hidden'))openShortsFeed(v.id);if(currentVideo.id===v.id&&!document.getElementById('watchView').classList.contains('hidden'))openWatchById(v.id);showToast('✅ Video Updated!')}
+    return;
+  }
+  const nv={id:'u_'+Date.now(),title,creator:profile.handle,avatar:profile.name.charAt(0).toUpperCase()||'S',stats:'Just now • '+draft.visibility,description:draft.description,duration:draft.type==='short'?'Short':'New',type:draft.type,category:draft.category,thumbUrl:draft.thumbUrl,likes:0,isOwner:true,visibility:draft.visibility,audience:draft.audience,location:draft.location,promo:draft.promo,community:draft.community,tags:draft.tags,src:draft.videoUrl||defaultVideos[0].src};
+  videos.unshift(nv);persistUploads();closeUpload();renderFeed();if(draft.type==='short')openShortsFeed(nv.id);else showView('homeView');showToast(draft.type==='short'?'⚡ Short Uploaded!':'🚀 Video Uploaded!');
+}
+
+/* ===== WATCH SCREEN ===== */
+function openWatchById(id,openCom){
+  const f=videos.find(v=>v.id===id);if(!f)return;currentVideo=f;
+  watchHistory=[id,...watchHistory.filter(x=>x!==id)].slice(0,15);localStorage.setItem('nyvox_watch_hist',JSON.stringify(watchHistory));
+  document.getElementById('wTitle').textContent=f.title;document.getElementById('wStats').textContent=f.creator+' • '+f.stats;document.getElementById('wAvatar').textContent=f.avatar||'N';
+  const isL=likedIds.includes(f.id);document.getElementById('likeCount').textContent=f.likes+(isL?1:0);document.getElementById('likeBtn').classList.toggle('liked',isL);
+  document.getElementById('saveBtn').classList.toggle('liked',savedIds.includes(f.id));
+  document.getElementById('ownerEditWatchBtn').classList.toggle('hidden',!f.isOwner);
+  document.getElementById('downloadLink').href=f.src;document.getElementById('watchVideo').src=f.src;
+  document.getElementById('cDrawer').classList.toggle('hidden',!openCom);
+  const db=document.getElementById('wDescBox'),dt=document.getElementById('wDescText');
+  if(f.description&&f.description.trim()){db.classList.remove('hidden');dt.textContent=f.description;dt.classList.add('collapsed');document.getElementById('wDescToggle').textContent='...more'}else db.classList.add('hidden');
+  renderComments();showView('watchView');startAd();
+}
+function toggleWatchDesc(){const t=document.getElementById('wDescText'),c=t.classList.toggle('collapsed');document.getElementById('wDescToggle').textContent=c?'...more':'Show less'}
+function goHome(){clearInterval(adTimer);document.getElementById('watchVideo').pause();renderFeed();showView('homeView')}
+function startAd(){clearInterval(adTimer);const ov=document.getElementById('adOverlay'),b=document.getElementById('skipBtn');ov.classList.remove('hidden');let s=5;b.disabled=true;b.textContent='Skip '+s;adTimer=setInterval(()=>{s--;if(s>0)b.textContent='Skip '+s;else{clearInterval(adTimer);b.disabled=false;b.textContent='Skip ▶|'}},1000)}
+function skipAd(){document.getElementById('adOverlay').classList.add('hidden');document.getElementById('watchVideo').play().catch(()=>{})}
+function toggleLikeById(id){const i=likedIds.indexOf(id);if(i===-1)likedIds.push(id);else likedIds.splice(i,1);localStorage.setItem('nyvox_liked_ids',JSON.stringify(likedIds));renderFeed()}
+function toggleLike(){toggleLikeById(currentVideo.id);const isL=likedIds.includes(currentVideo.id);document.getElementById('likeBtn').classList.toggle('liked',isL);document.getElementById('likeCount').textContent=currentVideo.likes+(isL?1:0)}
+function toggleBookmark(id){const i=savedIds.indexOf(id);if(i===-1){savedIds.push(id);showToast('🔖 Saved!')}else{savedIds.splice(i,1);showToast('Removed')}localStorage.setItem('nyvox_saved_ids',JSON.stringify(savedIds));document.getElementById('saveBtn').classList.toggle('liked',savedIds.includes(currentVideo.id));renderFeed()}
+function toggleTribe(){joined=!joined;const b=document.getElementById('tribeBtn');b.classList.toggle('joined',joined);b.textContent=joined?'Joined ✓':i18n[currentLang].join}
+function toggleComments(){document.getElementById('cDrawer').classList.toggle('hidden')}
+function addComment(){const inp=document.getElementById('cInput'),tx=inp.value.trim();if(!tx)return;if(!commentsMap[currentVideo.id])commentsMap[currentVideo.id]=[];commentsMap[currentVideo.id].unshift(tx);localStorage.setItem('nyvox_c_map',JSON.stringify(commentsMap));inp.value='';renderComments();showToast('💬 Comment added!')}
+function renderComments(){const arr=commentsMap[currentVideo.id]||[];document.getElementById('cCount').textContent=arr.length;document.getElementById('cPreview').textContent=arr.length?'Member: '+arr[0]:'No comments yet.';document.getElementById('cList').innerHTML=arr.map(t=>`<div class="c-item"><b>Tribe Member:</b> ${esc(t)}</div>`).join('')}
+function shareVideo(id){const v=id?videos.find(x=>x.id===id):currentVideo;if(navigator.share)navigator.share({title:v.title,url:window.location.href}).catch(()=>{});else showToast('🔗 Share works in Chrome!')}
+</script>
+</body>
+</html>
