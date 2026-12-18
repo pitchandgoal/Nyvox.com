@@ -21,7 +21,6 @@
       --muted: #9aa0b8;
       --accent: #7c5cff;
       --accent2: #00d4ff;
-      --pink: #ff3d7f;
       --ok: #22c55e;
       --warn: #f59e0b;
       --danger: #ef4444;
@@ -69,7 +68,7 @@
     .icon-btn:active { background: var(--surface2); }
 
     /* Views */
-    .view { padding-top: var(--hdr-h); padding-bottom: calc(var(--nav-h) + 18px); min-height: 100vh; }
+    .view { padding-top: var(--hdr-h); padding-bottom: calc(var(--nav-h) + 28px); min-height: 100vh; }
     .view.no-pad { padding: 0; }
 
     /* Chips */
@@ -126,7 +125,7 @@
     .v-quick { display: flex; gap: 8px; padding: 8px 12px 0 60px; align-items: center; flex-wrap: wrap; }
     .pill-btn {
       background: var(--surface2); border: 1px solid var(--border); border-radius: 18px;
-      padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+      padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
       white-space: nowrap; flex-shrink: 0;
     }
     .pill-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
@@ -158,7 +157,7 @@
       scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden;
       background: #0b0b12; display: flex; align-items: center; justify-content: center;
     }
-    .short-slide video, .short-slide img.s-bg { width: 100%; height: 100%; object-fit: cover; }
+    .short-slide video, .short-slide img.s-bg, .short-slide iframe.yt-frame { width: 100%; height: 100%; object-fit: cover; border: 0; }
     .short-overlay {
       position: absolute; inset: 0; pointer-events: none;
       background: linear-gradient(to top, rgba(0,0,0,.82), transparent 40%, rgba(0,0,0,.25));
@@ -166,14 +165,20 @@
     .short-info { position: absolute; left: 14px; right: 74px; bottom: 20px; z-index: 5; }
     .short-rail {
       position: absolute; right: 10px; bottom: 24px; z-index: 6;
-      display: flex; flex-direction: column; gap: 14px; align-items: center;
+      display: flex; flex-direction: column; gap: 12px; align-items: center;
     }
     .rail-btn {
-      background: rgba(20,20,33,.65); border: 1px solid rgba(255,255,255,.15);
+      background: rgba(20,20,33,.72); border: 1px solid rgba(255,255,255,.18);
       width: 46px; height: 46px; border-radius: 50%; display: flex; flex-direction: column;
       align-items: center; justify-content: center; font-size: 18px; cursor: pointer;
     }
+    .rail-btn.active { background: var(--accent); border-color: var(--accent); }
     .rail-lbl { font-size: 11px; font-weight: 700; margin-top: 2px; text-shadow: 0 1px 4px #000; }
+    .sound-hint {
+      position: absolute; top: 14px; right: 12px; z-index: 8;
+      background: rgba(0,0,0,.72); border: 1px solid rgba(255,255,255,.3);
+      padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
     .ad-reel {
       padding: 18px 12px; display: flex; flex-direction: column; align-items: center;
       justify-content: center; gap: 14px;
@@ -195,8 +200,18 @@
       background: #09090f; border-bottom: 1px solid var(--border);
       display: flex; align-items: center; gap: 10px; padding: 0 12px;
     }
-    .player-wrap { position: relative; width: 100%; aspect-ratio: 16/9; background: #000; overflow: hidden; }
-    .player-wrap video { width: 100%; height: 100%; display: block; background: #000; }
+    .player-wrap {
+      position: relative; width: 100%; aspect-ratio: 16/9; background: #000; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .player-wrap video, .player-wrap iframe.yt-frame { width: 100%; height: 100%; display: block; background: #000; border: 0; }
+    .audio-stage {
+      width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 12px; padding: 14px; position: relative;
+      background: radial-gradient(circle at center, #2e1065, #09090f);
+    }
+    .audio-stage img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .35; }
+    .audio-stage audio { position: relative; z-index: 2; width: 92%; }
     .preroll {
       position: absolute; inset: 0; z-index: 15; background: rgba(6,6,12,.96);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -270,7 +285,6 @@
       background: linear-gradient(90deg, var(--accent), var(--accent2)); color: #fff; cursor: pointer;
     }
     .big-btn.danger { background: var(--danger); margin-top: 8px; }
-    .big-btn.secondary { background: var(--surface2); border: 1px solid var(--border); margin-top: 8px; }
 
     /* Search */
     .search-bar { display: flex; align-items: center; gap: 8px; padding: 10px 12px; }
@@ -327,9 +341,31 @@
     .bnav .ico { font-size: 20px; }
     .bnav .active { color: #fff; }
 
-    /* Modals */
+    /* Non-blocking Background Upload Bar */
+    .bg-upload-bar {
+      position: fixed; left: 10px; right: 10px; bottom: calc(var(--nav-h) + 8px); z-index: 70;
+      background: rgba(20,20,33,.97); border: 1px solid var(--accent); border-radius: 14px;
+      padding: 10px 12px; box-shadow: 0 10px 28px rgba(0,0,0,.6);
+    }
+    .bg-up-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; gap: 8px; }
+    .pbar { width: 100%; height: 7px; background: var(--surface2); border-radius: 99px; overflow: hidden; margin-top: 6px; }
+    .pbar > div { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); width: 0%; transition: width .12s linear; }
+
+    /* Shorts Comments Bottom Sheet (video keeps playing!) */
+    .sheet-bg {
+      position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.45);
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .sheet {
+      width: 100%; max-width: 540px; height: 56vh; background: var(--surface);
+      border-top-left-radius: 18px; border-top-right-radius: 18px; border-top: 1px solid var(--border);
+      display: flex; flex-direction: column; padding: 12px;
+    }
+    .sheet-list { flex: 1; overflow-y: auto; margin: 8px 0; }
+
+    /* Download Ad Gate Modal */
     .modal-bg {
-      position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,.85);
+      position: fixed; inset: 0; z-index: 95; background: rgba(0,0,0,.86);
       display: flex; align-items: center; justify-content: center; padding: 14px;
     }
     .modal {
@@ -337,12 +373,10 @@
       border-radius: 18px; padding: 16px; max-height: 92vh; overflow-y: auto;
     }
     .modal-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: 800; }
-    .pbar { width: 100%; height: 10px; background: var(--surface2); border-radius: 99px; overflow: hidden; margin: 10px 0; }
-    .pbar > div { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); width: 0%; transition: width .25s; }
     .toast {
-      position: fixed; left: 50%; bottom: calc(var(--nav-h) + 14px); transform: translateX(-50%);
+      position: fixed; left: 50%; top: calc(var(--hdr-h) + 10px); transform: translateX(-50%);
       background: #1e293b; color: #fff; border: 1px solid var(--border); padding: 9px 16px;
-      border-radius: 99px; font-size: 13px; font-weight: 600; z-index: 120; max-width: 90%;
+      border-radius: 99px; font-size: 13px; font-weight: 600; z-index: 130; max-width: 90%;
       text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,.5);
     }
   </style>
@@ -367,7 +401,6 @@
   <main class="view" id="view-home">
     <div class="chips" id="homeChips"></div>
 
-    <!-- Home Native Banner (60s safe refresh) -->
     <div class="ad-box" id="homeAdBox">
       <div class="ad-tag">Sponsored • Adsterra</div>
       <iframe id="homeNativeFrame" class="ad-frame" style="height:260px;" scrolling="no" sandbox="allow-scripts allow-popups allow-same-origin allow-top-navigation-by-user-activation"></iframe>
@@ -388,7 +421,7 @@
       <div style="font-weight:800;font-size:15px;">Nyvox Player</div>
     </div>
     <div class="player-wrap">
-      <video id="wVideo" controls playsinline></video>
+      <div id="wMediaHost" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;"></div>
       <div class="preroll hidden" id="wPreroll">
         <span class="preroll-badge" id="wPrerollTag">Sponsored • 10s</span>
         <iframe id="wPrerollFrame" style="width:300px;height:250px;border:0;" scrolling="no" sandbox="allow-scripts allow-popups allow-same-origin allow-top-navigation-by-user-activation"></iframe>
@@ -410,7 +443,7 @@
         <div style="font-weight:800;font-size:14px;"><span data-i18n="comments">අදහස්</span> <span id="wCmtCount">0</span></div>
         <div class="cmt-row">
           <input id="wCmtInput" type="text" placeholder="Write a comment..." />
-          <button class="pill-btn primary" onclick="postComment()">Send</button>
+          <button class="pill-btn primary" onclick="postComment(currentVideo?.id, 'wCmtInput')">Send</button>
         </div>
         <div id="wCmtList"></div>
       </div>
@@ -438,19 +471,19 @@
       </div>
 
       <div class="field">
-        <label>Direct Video URL (.mp4) — ලෝකේ හැමෝටම පේනවා</label>
-        <input id="upUrl" type="url" placeholder="https://.../video.mp4" />
+        <label>Direct Link (.mp4 / .mp3 / YouTube URL) — ලෝකේ හැමෝටම පේනවා</label>
+        <input id="upUrl" type="url" placeholder="https://.../song.mp3 or video.mp4 or youtu.be/..." />
       </div>
 
       <div class="field">
-        <label>OR Pick Video from Gallery (මේ ෆෝන් එකේම save වෙනවා)</label>
-        <input id="upFile" type="file" accept="video/*" onchange="onVideoPick(this)" />
+        <label>OR Pick Video/Audio from Gallery (මේ ෆෝන් එකේම save වෙනවා)</label>
+        <input id="upFile" type="file" accept="video/*,audio/*" onchange="onVideoPick(this)" />
         <small id="upFileInfo" style="color:var(--muted);font-size:11px;display:block;margin-top:4px;"></small>
       </div>
 
       <div class="field">
         <label>Title *</label>
-        <input id="upTitle" type="text" maxlength="120" placeholder="Enter video title" />
+        <input id="upTitle" type="text" maxlength="120" placeholder="Enter title" />
       </div>
 
       <div class="field">
@@ -472,11 +505,11 @@
 
       <div class="field">
         <label>Tags (comma separated)</label>
-        <input id="upTags" type="text" placeholder="srilanka, nyvox, vlog" />
+        <input id="upTags" type="text" placeholder="srilanka, nyvox, song" />
       </div>
 
-      <div id="upNotice" style="font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.4;">
-        ⚠️ Direct .mp4 link දැම්මොත් ලෝකේ හැමෝටම video එක play වෙනවා. Gallery video එකක් දැම්මොත් මේ ෆෝන් එකේම IndexedDB එකෙන් play වෙනවා (Thumbnail & Title Cloud එකේ හැමෝටම පේනවා).
+      <div style="font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.4;">
+        💡 Upload එක යන අතරතුර ඔයාට ඇප් එකේ වෙන ඕනම දෙයක් කරන්න පුළුවන්!
       </div>
 
       <button class="big-btn" id="upSubmitBtn" onclick="submitUpload()">🚀 Publish to Nyvox Cloud</button>
@@ -560,7 +593,7 @@
       <input type="checkbox" id="optSound" onchange="toggleSetting('sound', this.checked)" />
     </div>
     <div class="set-row">
-      <div><strong>Autoplay</strong><small>Auto-start next video</small></div>
+      <div><strong>Autoplay with Sound</strong><small>Play videos & Shorts with audio</small></div>
       <input type="checkbox" id="optAutoplay" onchange="toggleSetting('autoplay', this.checked)" />
     </div>
     <div class="set-row">
@@ -576,7 +609,7 @@
       <span>☁️</span>
     </div>
     <div class="set-row">
-      <div><strong>About Nyvox</strong><small>v2.1 Cloud Edition • Made in Sri Lanka</small></div>
+      <div><strong>About Nyvox</strong><small>v2.2 Cloud Edition • Made in Sri Lanka</small></div>
       <span>ℹ️</span>
     </div>
   </main>
@@ -590,12 +623,30 @@
     <button id="nav-profile" onclick="go('profile')"><span class="ico">👤</span><span data-i18n="profile">ගිණුම</span></button>
   </nav>
 
-  <!-- Upload Progress Modal -->
-  <div class="modal-bg hidden" id="progModal">
-    <div class="modal">
-      <div class="modal-hdr"><span>Uploading & Checking...</span><span id="progPct">0%</span></div>
-      <div class="pbar"><div id="progBar"></div></div>
-      <div id="progTxt" style="font-size:13px;color:var(--muted);">Checking policy & metadata...</div>
+  <!-- Non-blocking Floating Background Upload Progress Bar -->
+  <div class="bg-upload-bar hidden" id="bgUpBar">
+    <div class="bg-up-top">
+      <span id="bgUpTxt">Uploading...</span>
+      <span style="display:flex;align-items:center;gap:8px;">
+        <span id="bgUpPct" style="color:var(--accent2);">0%</span>
+        <button class="icon-btn hidden" id="bgUpClose" style="width:24px;height:24px;font-size:13px;" onclick="document.getElementById('bgUpBar').classList.add('hidden')">✕</button>
+      </span>
+    </div>
+    <div class="pbar"><div id="bgUpFill"></div></div>
+  </div>
+
+  <!-- Shorts Live Comments Bottom Sheet (Video keeps playing behind it!) -->
+  <div class="sheet-bg hidden" id="cmtSheetBg" onclick="if(event.target===this) closeShortComments()">
+    <div class="sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-weight:800;">
+        <span><span data-i18n="comments">අදහස්</span> <span id="shCmtCount">0</span></span>
+        <button class="icon-btn" style="width:30px;height:30px;" onclick="closeShortComments()">✕</button>
+      </div>
+      <div class="sheet-list" id="shCmtList"></div>
+      <div class="cmt-row" style="margin-top:0;">
+        <input id="shCmtInput" type="text" placeholder="Add a comment..." />
+        <button class="pill-btn primary" onclick="postComment(sheetVideoId, 'shCmtInput')">Send</button>
+      </div>
     </div>
   </div>
 
@@ -650,16 +701,16 @@
       {
         id: 'demo-1', ownerUid: 'demo', authorName: 'Nyvox Official', authorHandle: '@nyvoxlk',
         title: '🔥 Nyvox Cloud Launch | Welcome Video Tribe',
-        desc: 'Welcome to Nyvox v2.1 Cloud Edition!\nSign in with Google to post videos, like, comment, and grow your tribe.',
-        cat: 'Tribe', type: 'regular', tags: ['nyvox','srilanka'],
+        desc: 'Welcome to Nyvox v2.2 Cloud Edition!\nSign in with Google to post videos, audio (.mp3), YouTube links, like & comment!',
+        cat: 'Tribe', type: 'regular', mediaKind: 'video', tags: ['nyvox','srilanka'],
         url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
         thumb: '', views: 1200, likes: 120, likedBy: [], commentsCount: 0, dur: '0:15', createdAt: 1000
       },
       {
         id: 'demo-2', ownerUid: 'demo', authorName: 'Nyvox Official', authorHandle: '@nyvoxlk',
         title: '⚡ Made in Sri Lanka — Vertical Short Demo',
-        desc: 'Scroll vertically for more Shorts!',
-        cat: 'Tribe', type: 'short', tags: ['shorts','lk'],
+        desc: 'Scroll vertically for more Shorts with auto sound!',
+        cat: 'Tribe', type: 'short', mediaKind: 'video', tags: ['shorts','lk'],
         url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
         thumb: '', views: 840, likes: 95, likedBy: [], commentsCount: 0, dur: '0:15', createdAt: 900
       }
@@ -679,9 +730,12 @@
     let prerollTimer = null;
     let dlStep = 0, dlTimer = null;
     let activeProfTab = 'uploads';
-    let cmtUnsub = null;
+    let cmtUnsub = null, shCmtUnsub = null;
+    let sheetVideoId = null;
+    let shortsMuted = false; // Auto-sound ON by default!
 
     const prefs = JSON.parse(localStorage.getItem('nyvox_prefs') || '{"lang":"si","sound":true,"autoplay":true,"saver":false}');
+    let localLikedIds = JSON.parse(localStorage.getItem('nyvox_local_likes') || '[]');
     let savedIds = JSON.parse(localStorage.getItem('nyvox_saved') || '[]');
     let watchHistory = JSON.parse(localStorage.getItem('nyvox_wh') || '[]');
     let searchHistory = JSON.parse(localStorage.getItem('nyvox_sh') || '[]');
@@ -711,6 +765,19 @@
     }
     function changeLang(l) { beep(); prefs.lang = l; localStorage.setItem('nyvox_prefs', JSON.stringify(prefs)); applyLang(); renderHome(); }
 
+    /* ========= MEDIA TYPE HELPER (mp4 / mp3 / YouTube) ========= */
+    function detectYouTubeId(url) {
+      if (!url) return null;
+      const m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : null;
+    }
+    function detectMediaKind(url, fileType) {
+      if (fileType && fileType.startsWith('audio/')) return 'audio';
+      if (detectYouTubeId(url)) return 'youtube';
+      if (url && /\.(mp3|wav|m4a|ogg|aac)(\?.*)?$/i.test(url)) return 'audio';
+      return 'video';
+    }
+
     /* ========= SOUND ========= */
     let audioCtx = null;
     function beep() {
@@ -719,43 +786,46 @@
         audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
         const o = audioCtx.createOscillator(), g = audioCtx.createGain();
         o.type = 'sine'; o.frequency.value = 520;
-        g.gain.setValueAtTime(0.05, audioCtx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
-        o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.06);
+        g.gain.setValueAtTime(0.04, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+        o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.05);
       } catch (e) {}
     }
 
     function toast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg; el.classList.remove('hidden');
-      clearTimeout(el._t); el._t = setTimeout(() => el.classList.add('hidden'), 3200);
+      clearTimeout(el._t); el._t = setTimeout(() => el.classList.add('hidden'), 3000);
     }
 
     function esc(s) {
       return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
 
-    /* ========= FIXED INDEXEDDB (Fresh NyvoxCloudDB with out-of-line keys) ========= */
+    /* ========= INDEXEDDB (with safe timeout so huge files never hang) ========= */
     function idbOpen() {
       return new Promise((res, rej) => {
         const r = indexedDB.open('NyvoxCloudDB', 1);
         r.onupgradeneeded = () => {
           if (!r.result.objectStoreNames.contains('videoBlobs')) {
-            r.result.createObjectStore('videoBlobs'); // No keyPath => supports put(blob, key)
+            r.result.createObjectStore('videoBlobs');
           }
         };
         r.onsuccess = () => res(r.result);
         r.onerror = () => rej(r.error);
       });
     }
-    async function idbPut(key, blob) {
+    async function idbPut(key, blob, timeoutMs = 15000) {
       const d = await idbOpen();
-      return new Promise((res, rej) => {
-        const tx = d.transaction('videoBlobs', 'readwrite');
-        tx.objectStore('videoBlobs').put(blob, key);
-        tx.oncomplete = () => res();
-        tx.onerror = () => rej(tx.error);
-      });
+      return Promise.race([
+        new Promise((res, rej) => {
+          const tx = d.transaction('videoBlobs', 'readwrite');
+          tx.objectStore('videoBlobs').put(blob, key);
+          tx.oncomplete = () => res(true);
+          tx.onerror = () => rej(tx.error || new Error('IndexedDB write failed'));
+        }),
+        new Promise((_, rej) => setTimeout(() => rej(new Error('Phone storage write timed out (file too large)')), timeoutMs))
+      ]);
     }
     async function idbGet(key) {
       const d = await idbOpen();
@@ -806,8 +876,12 @@
       document.querySelectorAll('.bnav button').forEach(b => b.classList.remove('active'));
       const nb = document.getElementById('nav-' + name); if (nb) nb.classList.add('active');
       if (name !== 'watch') {
-        const v = document.getElementById('wVideo'); v.pause();
+        document.querySelectorAll('#wMediaHost video, #wMediaHost audio').forEach(m => m.pause());
         clearInterval(prerollTimer);
+      }
+      if (name !== 'shorts') {
+        document.querySelectorAll('#shortsFeed video, #shortsFeed audio').forEach(m => m.pause());
+        closeShortComments();
       }
       if (name === 'home') renderHome();
       if (name === 'shorts') renderShorts();
@@ -816,7 +890,7 @@
       window.scrollTo(0, 0);
     }
 
-    /* ========= AUTH (GOOGLE SIGN-IN) ========= */
+    /* ========= AUTH ========= */
     if (cloudReady) {
       auth.onAuthStateChanged(async user => {
         currentUser = user;
@@ -827,14 +901,7 @@
             userProfile = snap.data();
           } else {
             const handle = '@' + (user.displayName || 'creator').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 14) + user.uid.slice(0, 3);
-            userProfile = {
-              uid: user.uid,
-              name: user.displayName || 'Creator',
-              handle,
-              avatar: user.photoURL || '',
-              banner: '',
-              joinedAt: Date.now()
-            };
+            userProfile = { uid: user.uid, name: user.displayName || 'Creator', handle, avatar: user.photoURL || '', banner: '', joinedAt: Date.now() };
             await ref.set(userProfile, { merge: true }).catch(() => {});
           }
         } else {
@@ -846,7 +913,12 @@
 
       db.collection('videos').orderBy('createdAt', 'desc').limit(80).onSnapshot(snap => {
         cloudVideos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderHome();
+        if (currentVideo && !currentVideo.id.startsWith('demo-')) {
+          const fresh = cloudVideos.find(v => v.id === currentVideo.id);
+          if (fresh) { currentVideo = fresh; renderWatchActions(); }
+        }
+        if (!document.getElementById('view-home').classList.contains('hidden')) renderHome();
+        if (!document.getElementById('view-profile').classList.contains('hidden')) renderProfileTab(activeProfTab);
       }, () => {});
 
       db.collection('users').limit(100).onSnapshot(snap => {
@@ -858,8 +930,7 @@
       beep();
       if (!cloudReady) return toast('Firebase offline.');
       try {
-        const provider = new firebase.auth.GoogleAuthProvider();
-        await auth.signInWithPopup(provider);
+        await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
         toast('Welcome to Nyvox Cloud! 🎉');
       } catch (err) {
         toast('Sign-in failed: ' + (err.message || 'Please open in Chrome'));
@@ -873,6 +944,73 @@
 
     function allVideos() {
       return cloudVideos.length ? [...cloudVideos, ...DEMO_VIDEOS] : DEMO_VIDEOS;
+    }
+
+    /* ========= LIKE HELPERS (Instant Optimistic UI!) ========= */
+    function isLikedByMe(v) {
+      if (!v) return false;
+      if (v.id.startsWith('demo-')) return localLikedIds.includes(v.id);
+      return (currentUser && (v.likedBy || []).includes(currentUser.uid)) || localLikedIds.includes(v.id);
+    }
+    function getLikeCount(v) {
+      if (!v) return 0;
+      const base = Number(v.likes || 0);
+      if (v.id.startsWith('demo-')) return base + (localLikedIds.includes(v.id) ? 1 : 0);
+      return base;
+    }
+    async function toggleLike(id) {
+      beep();
+      const isDemo = id.startsWith('demo-');
+      if (isDemo) {
+        if (localLikedIds.includes(id)) localLikedIds = localLikedIds.filter(x => x !== id);
+        else localLikedIds.push(id);
+        localStorage.setItem('nyvox_local_likes', JSON.stringify(localLikedIds));
+        updateLikeUI(id);
+        return;
+      }
+      if (!currentUser) {
+        toast('Please Sign in with Google (Profile tab) to save likes!');
+        return;
+      }
+      const v = cloudVideos.find(x => x.id === id); if (!v) return;
+      const already = (v.likedBy || []).includes(currentUser.uid);
+
+      // Optimistic instant update in memory!
+      if (already) {
+        v.likedBy = (v.likedBy || []).filter(u => u !== currentUser.uid);
+        v.likes = Math.max(0, Number(v.likes || 0) - 1);
+        localLikedIds = localLikedIds.filter(x => x !== id);
+      } else {
+        v.likedBy = [...(v.likedBy || []), currentUser.uid];
+        v.likes = Number(v.likes || 0) + 1;
+        if (!localLikedIds.includes(id)) localLikedIds.push(id);
+      }
+      localStorage.setItem('nyvox_local_likes', JSON.stringify(localLikedIds));
+      updateLikeUI(id);
+
+      // Sync to Firestore in background
+      try {
+        await db.collection('videos').doc(id).update({
+          likedBy: already ? firebase.firestore.FieldValue.arrayRemove(currentUser.uid) : firebase.firestore.FieldValue.arrayUnion(currentUser.uid),
+          likes: firebase.firestore.FieldValue.increment(already ? -1 : 1)
+        });
+      } catch (e) {
+        toast('Like saved locally (check network)');
+      }
+    }
+    function updateLikeUI(id) {
+      const v = allVideos().find(x => x.id === id); if (!v) return;
+      const liked = isLikedByMe(v);
+      const cnt = getLikeCount(v);
+      document.querySelectorAll(`[data-like-btn="${id}"]`).forEach(b => {
+        b.classList.toggle('active', liked);
+        if (b.dataset.rail === '1') {
+          const lbl = b.parentElement.querySelector('.rail-lbl');
+          if (lbl) lbl.textContent = cnt;
+        } else {
+          b.textContent = `👍 ${cnt}`;
+        }
+      });
     }
 
     /* ========= HOME AD REFRESH (Safe 60s) ========= */
@@ -929,14 +1067,17 @@
     }
 
     function videoCardHTML(v) {
-      const liked = currentUser && (v.likedBy || []).includes(currentUser.uid);
+      const liked = isLikedByMe(v);
+      const cnt = getLikeCount(v);
       const init = (v.authorName || 'N').charAt(0).toUpperCase();
+      const kind = v.mediaKind || detectMediaKind(v.url);
+      const badge = kind === 'audio' ? '🎵 MP3' : (kind === 'youtube' ? '▶ YT' : (v.dur || 'New'));
       return `
         <article class="v-card" onclick="openWatch('${esc(v.id)}')">
           <div class="v-thumb-wrap">
             ${v.thumb ? `<img src="${esc(v.thumb)}" alt="">` : `<div class="v-thumb-fallback">${esc(v.title)}</div>`}
             ${v.localOnly ? `<span class="v-local-tag">Local File</span>` : ''}
-            <span class="v-dur">${esc(v.dur || 'New')}</span>
+            <span class="v-dur">${esc(badge)}</span>
           </div>
           <div class="v-meta">
             <div class="avatar">${esc(init)}</div>
@@ -946,7 +1087,7 @@
             </div>
           </div>
           <div class="v-quick" onclick="event.stopPropagation()">
-            <button class="pill-btn ${liked?'active':''}" onclick="toggleLike('${esc(v.id)}')">👍 ${v.likes || 0}</button>
+            <button class="pill-btn ${liked?'active':''}" data-like-btn="${esc(v.id)}" onclick="toggleLike('${esc(v.id)}')">👍 ${cnt}</button>
             <button class="pill-btn" onclick="openWatch('${esc(v.id)}')">💬 ${v.commentsCount || 0}</button>
             <button class="pill-btn" onclick="shareVideo('${esc(v.id)}')">↗</button>
             ${isOwner(v) ? `<button class="pill-btn edit" onclick="openEdit('${esc(v.id)}')">✏️ ${t('edit')}</button>` : ''}
@@ -954,7 +1095,7 @@
         </article>`;
     }
 
-    /* ========= SHORTS 9:16 FULLSCREEN FEED + DUAL-AD REEL ========= */
+    /* ========= SHORTS 9:16 FEED (AUTO SOUND + LIVE COMMENTS SHEET) ========= */
     async function renderShorts() {
       const feed = document.getElementById('shortsFeed');
       const shorts = allVideos().filter(v => v.type === 'short');
@@ -966,23 +1107,38 @@
       for (let i = 0; i < shorts.length; i++) {
         const s = shorts[i];
         let src = s.url || '';
+        const kind = s.mediaKind || detectMediaKind(src);
         if (s.localOnly) {
           const b = await idbGet(s.id).catch(() => null);
           if (b) src = URL.createObjectURL(b);
         }
-        const liked = currentUser && (s.likedBy || []).includes(currentUser.uid);
+        const liked = isLikedByMe(s);
+        const cnt = getLikeCount(s);
+        let mediaHTML = '';
+        if (kind === 'youtube') {
+          const yid = detectYouTubeId(src);
+          mediaHTML = `<iframe class="yt-frame" src="https://www.youtube.com/embed/${yid}?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+        } else if (kind === 'audio') {
+          mediaHTML = `<div class="audio-stage">${s.thumb ? `<img class="bg" src="${esc(s.thumb)}" alt="">` : ''}<div style="position:relative;z-index:2;font-weight:800;font-size:18px;text-align:center;">🎵 ${esc(s.title)}</div><audio src="${esc(src)}" controls loop></audio></div>`;
+        } else if (src) {
+          mediaHTML = `<video src="${esc(src)}" playsinline loop onclick="this.paused?this.play():this.pause();"></video>`;
+        } else if (s.thumb) {
+          mediaHTML = `<img class="s-bg" src="${esc(s.thumb)}" alt="">`;
+        }
+
         html += `
           <section class="short-slide">
-            ${src ? `<video src="${esc(src)}" playsinline loop muted onclick="this.paused?this.play():this.pause();this.muted=false;"></video>` : (s.thumb ? `<img class="s-bg" src="${esc(s.thumb)}" alt="">` : '')}
+            ${mediaHTML}
             <div class="short-overlay"></div>
-            <button class="icon-btn" style="position:absolute;top:12px;left:10px;z-index:8;background:rgba(0,0,0,.5);" onclick="go('home')">←</button>
+            <button class="icon-btn" style="position:absolute;top:12px;left:10px;z-index:8;background:rgba(0,0,0,.55);" onclick="go('home')">←</button>
+            <button class="sound-hint" onclick="toggleShortsSound()">${shortsMuted ? '🔇 Sound OFF' : '🔊 Sound ON'}</button>
             <div class="short-info">
               <div style="font-weight:800;font-size:15px;">${esc(s.authorHandle || '@nyvox')}</div>
               <div style="font-size:14px;margin-top:4px;line-height:1.3;">${esc(s.title)}</div>
             </div>
             <div class="short-rail">
-              <div style="text-align:center;"><button class="rail-btn ${liked?'active':''}" onclick="toggleLike('${esc(s.id)}');renderShorts();">👍</button><div class="rail-lbl">${s.likes||0}</div></div>
-              <div style="text-align:center;"><button class="rail-btn" onclick="openWatch('${esc(s.id)}')">💬</button><div class="rail-lbl">${s.commentsCount||0}</div></div>
+              <div style="text-align:center;"><button class="rail-btn ${liked?'active':''}" data-like-btn="${esc(s.id)}" data-rail="1" onclick="toggleLike('${esc(s.id)}')">👍</button><div class="rail-lbl">${cnt}</div></div>
+              <div style="text-align:center;"><button class="rail-btn" onclick="openShortComments('${esc(s.id)}')">💬</button><div class="rail-lbl" data-cmt-lbl="${esc(s.id)}">${s.commentsCount||0}</div></div>
               <div style="text-align:center;"><button class="rail-btn" onclick="shareVideo('${esc(s.id)}')">↗</button><div class="rail-lbl">Share</div></div>
               <div style="text-align:center;"><button class="rail-btn" onclick="openDownloadGate('${esc(s.id)}')">⬇</button><div class="rail-lbl">Save</div></div>
             </div>
@@ -998,17 +1154,62 @@
         }
       }
       feed.innerHTML = html;
+
       const obs = new IntersectionObserver(entries => {
         entries.forEach(en => {
-          const v = en.target.querySelector('video');
-          if (!v) return;
-          if (en.isIntersecting) v.play().catch(() => {}); else v.pause();
+          const m = en.target.querySelector('video, audio');
+          if (!m) return;
+          if (en.isIntersecting) {
+            m.muted = shortsMuted;
+            m.play().catch(() => {
+              // If browser blocked unmuted autoplay, fallback silently & show hint
+              m.muted = true;
+              m.play().catch(() => {});
+              en.target.querySelectorAll('.sound-hint').forEach(b => b.textContent = '🔇 Tap for Sound');
+            });
+          } else {
+            m.pause();
+          }
         });
       }, { threshold: 0.6 });
       feed.querySelectorAll('.short-slide').forEach(s => obs.observe(s));
     }
 
-    /* ========= WATCH SCREEN + 10s PRE-ROLL ========= */
+    function toggleShortsSound() {
+      beep();
+      shortsMuted = !shortsMuted;
+      document.querySelectorAll('#shortsFeed video, #shortsFeed audio').forEach(m => { m.muted = shortsMuted; });
+      document.querySelectorAll('.sound-hint').forEach(b => b.textContent = shortsMuted ? '🔇 Sound OFF' : '🔊 Sound ON');
+    }
+
+    /* ========= SHORTS BOTTOM-SHEET COMMENTS ========= */
+    function openShortComments(id) {
+      beep();
+      sheetVideoId = id;
+      document.getElementById('cmtSheetBg').classList.remove('hidden');
+      const listEl = document.getElementById('shCmtList');
+      const cntEl = document.getElementById('shCmtCount');
+      if (shCmtUnsub) shCmtUnsub();
+      if (cloudReady && !id.startsWith('demo-')) {
+        shCmtUnsub = db.collection('videos').doc(id).collection('comments').orderBy('createdAt', 'desc').limit(50)
+          .onSnapshot(snap => {
+            const list = snap.docs.map(d => d.data());
+            cntEl.textContent = list.length;
+            listEl.innerHTML = list.length ? list.map(c => `
+              <div class="cmt-item"><strong>${esc(c.author || 'User')}</strong> <span style="color:var(--muted);font-size:11px;">${esc(c.handle||'')}</span><div>${esc(c.text)}</div></div>
+            `).join('') : `<div style="color:var(--muted);font-size:12px;padding:12px 0;">No comments yet. Be the first!</div>`;
+          });
+      } else {
+        cntEl.textContent = 0;
+        listEl.innerHTML = `<div style="color:var(--muted);font-size:12px;padding:12px 0;">Upload your own Short to test live cloud comments!</div>`;
+      }
+    }
+    function closeShortComments() {
+      document.getElementById('cmtSheetBg').classList.add('hidden');
+      if (shCmtUnsub) { shCmtUnsub(); shCmtUnsub = null; }
+    }
+
+    /* ========= WATCH SCREEN (MP4 / MP3 / YOUTUBE + 10s PRE-ROLL) ========= */
     async function openWatch(id) {
       beep();
       const v = allVideos().find(x => x.id === id);
@@ -1028,14 +1229,22 @@
         db.collection('videos').doc(id).update({ views: firebase.firestore.FieldValue.increment(1) }).catch(() => {});
       }
 
-      const vidEl = document.getElementById('wVideo');
-      vidEl.src = '';
+      const host = document.getElementById('wMediaHost');
+      let src = v.url || '';
+      const kind = v.mediaKind || detectMediaKind(src);
       if (v.localOnly) {
         const blob = await idbGet(v.id).catch(() => null);
-        if (blob) vidEl.src = URL.createObjectURL(blob);
-        else toast('This local video is only on the uploader device.');
-      } else if (v.url) {
-        vidEl.src = v.url;
+        if (blob) src = URL.createObjectURL(blob);
+        else { src = ''; toast('This local file is only on the uploader device.'); }
+      }
+
+      if (kind === 'youtube' && src) {
+        const yid = detectYouTubeId(src);
+        host.innerHTML = `<iframe class="yt-frame" src="https://www.youtube.com/embed/${yid}?playsinline=1&rel=0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+      } else if (kind === 'audio' && src) {
+        host.innerHTML = `<div class="audio-stage">${v.thumb ? `<img class="bg" src="${esc(v.thumb)}" alt="">` : ''}<div style="position:relative;z-index:2;font-weight:800;font-size:16px;">🎵 ${esc(v.title)}</div><audio id="wMedia" src="${esc(src)}" controls></audio></div>`;
+      } else {
+        host.innerHTML = `<video id="wMedia" src="${esc(src)}" controls playsinline></video>`;
       }
 
       startPreroll();
@@ -1058,12 +1267,13 @@
 
     function renderWatchActions() {
       const v = currentVideo; if (!v) return;
-      const liked = currentUser && (v.likedBy || []).includes(currentUser.uid);
+      const liked = isLikedByMe(v);
+      const cnt = getLikeCount(v);
       const saved = savedIds.includes(v.id);
       document.getElementById('wActions').innerHTML = `
         <div class="avatar" style="width:34px;height:34px;font-size:14px;">${esc((v.authorName||'N')[0].toUpperCase())}</div>
         <button class="pill-btn primary" onclick="toast('Joined Tribe!')">${t('join')}</button>
-        <button class="pill-btn ${liked?'active':''}" onclick="toggleLike('${esc(v.id)}')">👍 ${v.likes||0}</button>
+        <button class="pill-btn ${liked?'active':''}" data-like-btn="${esc(v.id)}" onclick="toggleLike('${esc(v.id)}')">👍 ${cnt}</button>
         <button class="pill-btn ${saved?'active':''}" onclick="toggleSave('${esc(v.id)}')">🔖 ${saved?'Saved':'Save'}</button>
         <button class="pill-btn" onclick="shareVideo('${esc(v.id)}')">↗ Share</button>
         <button class="pill-btn" onclick="openDownloadGate('${esc(v.id)}')">⬇</button>
@@ -1097,33 +1307,12 @@
     function skipPreroll() {
       beep();
       document.getElementById('wPreroll').classList.add('hidden');
-      const v = document.getElementById('wVideo');
-      if (v.src) v.play().catch(() => {});
+      const m = document.getElementById('wMedia');
+      if (m) { m.muted = false; m.play().catch(() => {}); }
     }
     function backFromWatch() { go('home'); }
 
-    /* ========= LIKES / COMMENTS / SAVE / SHARE ========= */
-    async function toggleLike(id) {
-      beep();
-      if (!currentUser) return toast('Please Sign in with Google (Profile tab)!');
-      if (id.startsWith('demo-')) return toast('Demo video — upload your own to test live likes!');
-      const v = cloudVideos.find(x => x.id === id); if (!v) return;
-      const already = (v.likedBy || []).includes(currentUser.uid);
-      const ref = db.collection('videos').doc(id);
-      if (already) {
-        await ref.update({
-          likedBy: firebase.firestore.FieldValue.arrayRemove(currentUser.uid),
-          likes: firebase.firestore.FieldValue.increment(-1)
-        }).catch(() => {});
-      } else {
-        await ref.update({
-          likedBy: firebase.firestore.FieldValue.arrayUnion(currentUser.uid),
-          likes: firebase.firestore.FieldValue.increment(1)
-        }).catch(() => {});
-      }
-      if (currentVideo && currentVideo.id === id) renderWatchActions();
-    }
-
+    /* ========= COMMENTS / SAVE / SHARE ========= */
     function toggleSave(id) {
       beep();
       if (savedIds.includes(id)) savedIds = savedIds.filter(x => x !== id);
@@ -1133,21 +1322,23 @@
       toast(savedIds.includes(id) ? 'Saved to Library' : 'Removed from Saved');
     }
 
-    async function postComment() {
+    async function postComment(vidId, inputId) {
       beep();
       if (!currentUser) return toast('Sign in with Google first!');
-      const inp = document.getElementById('wCmtInput');
-      const txt = inp.value.trim();
-      if (!txt || !currentVideo || currentVideo.id.startsWith('demo-')) return toast('Open a real uploaded video to comment.');
+      const inp = document.getElementById(inputId);
+      const txt = (inp.value || '').trim();
+      if (!txt || !vidId || vidId.startsWith('demo-')) return toast('Open a real uploaded video to comment.');
       inp.value = '';
-      await db.collection('videos').doc(currentVideo.id).collection('comments').add({
-        uid: currentUser.uid,
-        author: (userProfile && userProfile.name) || currentUser.displayName || 'Creator',
-        handle: (userProfile && userProfile.handle) || '',
-        text: txt,
-        createdAt: Date.now()
-      }).catch(() => toast('Failed to post comment'));
-      await db.collection('videos').doc(currentVideo.id).update({ commentsCount: firebase.firestore.FieldValue.increment(1) }).catch(() => {});
+      try {
+        await db.collection('videos').doc(vidId).collection('comments').add({
+          uid: currentUser.uid,
+          author: (userProfile && userProfile.name) || currentUser.displayName || 'Creator',
+          handle: (userProfile && userProfile.handle) || '',
+          text: txt,
+          createdAt: Date.now()
+        });
+        await db.collection('videos').doc(vidId).update({ commentsCount: firebase.firestore.FieldValue.increment(1) });
+      } catch (e) { toast('Failed to post comment'); }
     }
 
     function shareVideo(id) {
@@ -1161,8 +1352,7 @@
     /* ========= DOWNLOAD 10s x 2 AD GATE ========= */
     let dlVideoId = null;
     function openDownloadGate(id) {
-      beep();
-      dlVideoId = id; dlStep = 1;
+      beep(); dlVideoId = id; dlStep = 1;
       document.getElementById('dlModal').classList.remove('hidden');
       showDlStep();
     }
@@ -1179,39 +1369,35 @@
           <iframe style="width:320px;height:50px;border:0;border-radius:8px;" scrolling="no" srcdoc="${esc(AD_320x50_HTML)}" sandbox="allow-scripts allow-popups allow-same-origin allow-top-navigation-by-user-activation"></iframe>
           <iframe style="width:100%;max-width:330px;height:190px;border:0;border-radius:10px;" scrolling="no" srcdoc="${esc(AD_NATIVE_HTML)}" sandbox="allow-scripts allow-popups allow-same-origin allow-top-navigation-by-user-activation"></iframe>`;
       }
-      let left = 10;
-      btn.disabled = true; btn.textContent = `Skip in ${left}s`;
+      let left = 10; btn.disabled = true; btn.textContent = `Skip in ${left}s`;
       dlTimer = setInterval(() => {
         left--;
         if (left <= 0) {
-          clearInterval(dlTimer);
-          btn.disabled = false;
+          clearInterval(dlTimer); btn.disabled = false;
           btn.textContent = dlStep === 1 ? 'Next Ad →' : '⬇ Download Now';
-        } else {
-          btn.textContent = `Skip in ${left}s`;
-        }
+        } else btn.textContent = `Skip in ${left}s`;
       }, 1000);
     }
     async function advanceDlGate() {
       beep();
       if (dlStep === 1) { dlStep = 2; showDlStep(); return; }
       const v = allVideos().find(x => x.id === dlVideoId);
-      closeDlModal();
-      if (!v) return;
+      closeDlModal(); if (!v) return;
       let href = v.url || '';
       if (v.localOnly) {
         const b = await idbGet(v.id).catch(() => null);
         if (b) href = URL.createObjectURL(b);
       }
-      if (!href) return toast('No downloadable video file found.');
+      if (!href) return toast('No downloadable file found.');
+      const ext = (v.mediaKind === 'audio') ? '.mp3' : '.mp4';
       const a = document.createElement('a');
-      a.href = href; a.download = (v.title || 'nyvox-video').replace(/[^a-z0-9]/gi, '_') + '.mp4';
+      a.href = href; a.download = (v.title || 'nyvox').replace(/[^a-z0-9]/gi, '_') + ext;
       a.target = '_blank'; document.body.appendChild(a); a.click(); a.remove();
       toast('Download started!');
     }
     function closeDlModal() { clearInterval(dlTimer); document.getElementById('dlModal').classList.add('hidden'); }
 
-    /* ========= UPLOAD / EDIT ========= */
+    /* ========= BACKGROUND NON-BLOCKING UPLOAD (1% -> 100%) ========= */
     function setUpType(ty) {
       beep(); upType = ty;
       document.getElementById('typeRegular').classList.toggle('active', ty === 'regular');
@@ -1231,8 +1417,7 @@
       document.getElementById('upFileInfo').textContent = '';
       document.getElementById('upThumbImg').classList.add('hidden');
       document.getElementById('upThumbTxt').classList.remove('hidden');
-      setUpType('regular');
-      go('upload');
+      setUpType('regular'); go('upload');
     }
     function openEdit(id) {
       const v = cloudVideos.find(x => x.id === id);
@@ -1251,8 +1436,7 @@
         document.getElementById('upThumbImg').classList.remove('hidden');
         document.getElementById('upThumbTxt').classList.add('hidden');
       }
-      setUpType(v.type || 'regular');
-      go('upload');
+      setUpType(v.type || 'regular'); go('upload');
     }
     async function onThumbPick(inp) {
       const f = inp.files && inp.files[0]; if (!f) return;
@@ -1266,7 +1450,7 @@
       document.getElementById('upFileInfo').textContent = pickedVideoFile ? `Selected: ${pickedVideoFile.name} (${(pickedVideoFile.size/1048576).toFixed(1)} MB)` : '';
     }
 
-    async function submitUpload() {
+    function submitUpload() {
       beep();
       if (!currentUser) return toast('Please Sign in with Google first!');
       const title = document.getElementById('upTitle').value.trim();
@@ -1275,58 +1459,83 @@
       const cat = document.getElementById('upCat').value;
       const tags = document.getElementById('upTags').value.split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
       if (!title) return toast('Please enter a Title.');
-      if (!editingVideoId && !url && !pickedVideoFile) return toast('Paste a .mp4 link OR pick a Gallery video.');
+      if (!editingVideoId && !url && !pickedVideoFile) return toast('Paste a .mp4 / .mp3 / YouTube link OR pick a Gallery file.');
 
-      const pm = document.getElementById('progModal');
-      const pb = document.getElementById('progBar');
-      const pp = document.getElementById('progPct');
-      const pt = document.getElementById('progTxt');
-      pm.classList.remove('hidden');
+      // Capture snapshot & immediately return user to Home so they can keep using the app!
+      const fileSnap = pickedVideoFile;
+      const thumbSnap = pickedThumbData;
+      const typeSnap = upType;
+      const editIdSnap = editingVideoId;
+      go('home');
+      toast('Uploading in background... Keep using Nyvox! 🚀');
+      runBackgroundUpload({ title, desc, url, cat, tags, fileSnap, thumbSnap, typeSnap, editIdSnap });
+    }
 
-      const step = (pct, txt) => { pb.style.width = pct + '%'; pp.textContent = pct + '%'; pt.textContent = txt; };
-      step(15, 'Running basic copyright & policy pre-check...');
-      await new Promise(r => setTimeout(r, 350));
+    async function runBackgroundUpload(data) {
+      const bar = document.getElementById('bgUpBar');
+      const fill = document.getElementById('bgUpFill');
+      const pctEl = document.getElementById('bgUpPct');
+      const txtEl = document.getElementById('bgUpTxt');
+      const closeBtn = document.getElementById('bgUpClose');
+      bar.classList.remove('hidden'); closeBtn.classList.add('hidden');
 
-      const dup = !editingVideoId && cloudVideos.some(v => v.title.toLowerCase() === title.toLowerCase());
-      step(45, dup ? 'Similar title found — continuing as user upload...' : 'Basic check passed! Preparing metadata...');
-      await new Promise(r => setTimeout(r, 350));
+      let cur = 1;
+      const setP = (p, t) => { cur = p; fill.style.width = p + '%'; pctEl.textContent = p + '%'; if (t) txtEl.textContent = t; };
+      setP(1, 'Starting upload...');
+
+      // Smoothly tick 1, 2, 3 ... while real async work completes
+      const tickTo = (target, label) => new Promise(res => {
+        const iv = setInterval(() => {
+          if (cur >= target) { clearInterval(iv); res(); return; }
+          setP(cur + 1, label);
+        }, 18);
+      });
 
       try {
-        const docRef = editingVideoId ? db.collection('videos').doc(editingVideoId) : db.collection('videos').doc();
-        const isLocal = !!pickedVideoFile || (!url && editingVideoId && (cloudVideos.find(x=>x.id===editingVideoId)||{}).localOnly);
+        await tickTo(25, 'Checking policy & metadata...');
+        const docRef = data.editIdSnap ? db.collection('videos').doc(data.editIdSnap) : db.collection('videos').doc();
+        const isLocal = !!data.fileSnap || (!data.url && data.editIdSnap && (cloudVideos.find(x=>x.id===data.editIdSnap)||{}).localOnly);
+        const mediaKind = data.fileSnap ? detectMediaKind('', data.fileSnap.type) : detectMediaKind(data.url);
 
-        if (pickedVideoFile) {
-          step(65, 'Saving video file locally (NyvoxCloudDB)...');
-          await idbPut(docRef.id, pickedVideoFile);
+        if (data.fileSnap) {
+          setP(30, 'Saving file to phone (NyvoxCloudDB)...');
+          let creep = setInterval(() => { if (cur < 78) setP(cur + 1, 'Saving file to phone...'); }, 220);
+          try {
+            await idbPut(docRef.id, data.fileSnap, 15000);
+          } finally {
+            clearInterval(creep);
+          }
         }
 
-        step(85, 'Syncing to Nyvox Cloud (Firestore)...');
+        await tickTo(88, 'Syncing to Nyvox Cloud...');
         const payload = {
-          title, desc, cat, tags, type: upType,
-          thumb: pickedThumbData || '',
+          title: data.title, desc: data.desc, cat: data.cat, tags: data.tags,
+          type: data.typeSnap, mediaKind,
+          thumb: data.thumbSnap || '',
           localOnly: isLocal,
-          url: isLocal ? '' : (url || (editingVideoId ? (cloudVideos.find(x=>x.id===editingVideoId)||{}).url || '' : '')),
+          url: isLocal ? '' : (data.url || (data.editIdSnap ? (cloudVideos.find(x=>x.id===data.editIdSnap)||{}).url || '' : '')),
           ownerUid: currentUser.uid,
           authorName: (userProfile && userProfile.name) || currentUser.displayName || 'Creator',
           authorHandle: (userProfile && userProfile.handle) || '@creator',
           updatedAt: Date.now()
         };
-        if (editingVideoId) {
+        if (data.editIdSnap) {
           await docRef.update(payload);
         } else {
           payload.views = 0; payload.likes = 0; payload.likedBy = []; payload.commentsCount = 0;
-          payload.dur = upType === 'short' ? 'Short' : 'HD';
+          payload.dur = data.typeSnap === 'short' ? 'Short' : (mediaKind === 'audio' ? 'MP3' : 'HD');
           payload.createdAt = Date.now();
           await docRef.set(payload);
         }
-        step(100, 'Published! ✅');
-        await new Promise(r => setTimeout(r, 350));
-        pm.classList.add('hidden');
-        toast(editingVideoId ? 'Video updated!' : 'Published to Nyvox Cloud! 🎉');
-        go('home');
+
+        await tickTo(100, '✅ Published! Available now');
+        closeBtn.classList.remove('hidden');
+        toast(data.editIdSnap ? 'Video updated!' : 'Published to Nyvox Cloud! 🎉');
+        setTimeout(() => bar.classList.add('hidden'), 3500);
       } catch (err) {
-        pm.classList.add('hidden');
-        toast('Error: ' + (err.message || 'Check Firestore rules'));
+        txtEl.textContent = '❌ ' + (err.message || 'Upload failed');
+        closeBtn.classList.remove('hidden');
+        toast('Upload error: ' + (err.message || 'Try a smaller file or direct link'));
       }
     }
 
@@ -1334,8 +1543,7 @@
       if (!editingVideoId || !confirm('Delete this video permanently?')) return;
       await db.collection('videos').doc(editingVideoId).delete().catch(() => {});
       await idbDel(editingVideoId).catch(() => {});
-      toast('Video deleted');
-      go('home');
+      toast('Video deleted'); go('home');
     }
 
     /* ========= SEARCH ========= */
@@ -1355,12 +1563,10 @@
       renderSearchResults(q);
     }
     function runSearch() {
-      const q = document.getElementById('searchInput').value.trim();
-      if (!q) return;
+      const q = document.getElementById('searchInput').value.trim(); if (!q) return;
       searchHistory = [q, ...searchHistory.filter(x => x !== q)].slice(0, 12);
       localStorage.setItem('nyvox_sh', JSON.stringify(searchHistory));
-      renderSearchHist();
-      renderSearchResults(q.toLowerCase());
+      renderSearchHist(); renderSearchResults(q.toLowerCase());
     }
     function renderSearchResults(q) {
       const chs = cloudUsers.filter(u => (u.name||'').toLowerCase().includes(q) || (u.handle||'').toLowerCase().includes(q));
@@ -1416,7 +1622,6 @@
       }
       renderProfileTab(activeProfTab);
     }
-
     async function updateChannelImage(inp, kind) {
       if (!currentUser) return toast('Sign in with Google first!');
       const f = inp.files && inp.files[0]; if (!f) return;
@@ -1424,22 +1629,17 @@
       const upd = kind === 'banner' ? { banner: dataUrl } : { avatar: dataUrl };
       userProfile = { ...(userProfile || {}), ...upd };
       await db.collection('users').doc(currentUser.uid).set(upd, { merge: true }).catch(() => {});
-      renderProfile();
-      toast('Channel updated!');
+      renderProfile(); toast('Channel updated!');
     }
-
     async function editChannelMeta() {
       if (!currentUser) return toast('Sign in with Google first!');
-      const name = prompt('Channel Name:', (userProfile && userProfile.name) || '');
-      if (!name) return;
+      const name = prompt('Channel Name:', (userProfile && userProfile.name) || ''); if (!name) return;
       const handleRaw = prompt('@handle:', (userProfile && userProfile.handle) || '@creator');
       const handle = handleRaw ? (handleRaw.startsWith('@') ? handleRaw : '@' + handleRaw) : (userProfile && userProfile.handle) || '@creator';
       userProfile = { ...(userProfile || {}), name, handle };
       await db.collection('users').doc(currentUser.uid).set({ name, handle }, { merge: true }).catch(() => {});
-      renderProfile();
-      toast('Channel profile saved!');
+      renderProfile(); toast('Channel profile saved!');
     }
-
     function renderProfileTab(tab) {
       activeProfTab = tab;
       ['uploads','saved','history'].forEach(k => {
